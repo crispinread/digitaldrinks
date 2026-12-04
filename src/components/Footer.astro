@@ -1,5 +1,6 @@
 ---
 import { centralUrl, site } from '../site.config';
+import Wordmark from './Wordmark.astro';
 
 interface Props {
   /** Shown above the standard links, e.g. a chapter's contact details. */
@@ -14,8 +15,8 @@ const year = new Date().getFullYear();
   <div class="wrap footer-grid">
     <div>
       <a class="footer-mark" href={centralUrl('/')}>
-        <img src="/favicon.svg" alt="" width="40" height="49" />
-        <span>{chapterName ? 'Part of Digital Drinks' : 'Digital Drinks'}</span>
+        {chapterName && <span>Part of</span>}
+        <Wordmark width={110} loading="lazy" />
       </a>
       <p class="footer-note">
         {

@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Wordmark from '../components/Wordmark.astro';
+import LoopVideo from '../components/LoopVideo.astro';
 import { getLiveChapters } from '../lib/chapters';
 import { chapterUrl, site } from '../site.config';
 import crowd from '../assets/shared/event-crowd.jpg';
@@ -14,7 +16,7 @@ const chapters = await getLiveChapters();
   <section class="hero on-blue">
     <div class="wrap hero__grid">
       <div>
-        <h1 class="display hero__title">Digital Drinks</h1>
+        <h1 class="hero__title"><Wordmark width={420} /></h1>
         <p class="lead">
           Free, friendly meetups for tech, startup and creative people. Networking for people who don't like networking.
         </p>
@@ -64,13 +66,10 @@ const chapters = await getLiveChapters();
     </div>
   </section>
 
-  <Image
-    src={social}
-    alt="Two people talking over a pint at a Digital Drinks summer social."
-    widths={[800, 1280]}
-    sizes="100vw"
-    loading="lazy"
-    class="band-photo"
+  <LoopVideo
+    src={site.loopVideoUrl}
+    poster={social}
+    label="Clips from Leeds Digital Drinks events: people chatting, laughing and having a drink together."
   />
 
   <section class="section on-tint" id="chapters">
@@ -137,8 +136,8 @@ const chapters = await getLiveChapters();
   }
 
   .hero__title {
+    width: min(100%, 26rem);
     margin: 0 0 1.5rem;
-    font-size: clamp(3.2rem, 1.8rem + 7vw, 7.5rem);
   }
 
   .hero__actions {
@@ -169,12 +168,6 @@ const chapters = await getLiveChapters();
   .points h3 {
     margin: 0 0 0.5rem;
     font-size: var(--step-1);
-  }
-
-  .band-photo {
-    width: 100%;
-    aspect-ratio: 21 / 9;
-    object-fit: cover;
   }
 
   .intro {

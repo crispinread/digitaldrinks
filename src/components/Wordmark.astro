@@ -1,0 +1,29 @@
+---
+/**
+ * The Digital Drinks wordmark. Use it wherever the name appears as a logo,
+ * never in the middle of running copy.
+ * The file lives in public/shared/ so chapter subdomains can load it too.
+ */
+interface Props {
+  /** Rendered width in pixels. The height follows the artwork's shape. */
+  width: number;
+  /** Leave as "Digital Drinks" unless the text around it already says the name. */
+  alt?: string;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+}
+
+const { width, alt = 'Digital Drinks', class: className, loading = 'eager' } = Astro.props;
+// The artwork is 1426 x 1180 once cropped to its edges.
+const height = Math.round((width * 1180) / 1426);
+---
+
+<img src="/shared/brand/digital-drinks-wordmark.svg" {alt} {width} {height} {loading} decoding="async" class:list={['wordmark', className]} />
+
+<style>
+  .wordmark {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+</style>

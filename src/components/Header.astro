@@ -1,4 +1,6 @@
 ---
+import Wordmark from './Wordmark.astro';
+
 const path = Astro.url.pathname;
 const links = [
   { href: '/#chapters', label: 'Chapters' },
@@ -11,8 +13,7 @@ const links = [
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/">
-      <img src="/favicon.svg" alt="" width="32" height="39" />
-      <span>Digital Drinks</span>
+      <Wordmark width={72} />
     </a>
     <nav aria-label="Main">
       <ul>
@@ -47,13 +48,7 @@ const links = [
 
   .brand {
     display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: var(--dd-white);
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    text-transform: uppercase;
-    text-decoration: none;
+    padding-block: 0.25rem;
   }
 
   ul {

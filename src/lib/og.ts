@@ -15,6 +15,8 @@ export interface OgCard {
   path: string;
   title: string;
   kicker: string;
+  /** Draw the wordmark in place of the title, for the home card. */
+  logoTitle?: boolean;
   /** A chapter's ready-made image, used as-is instead of drawing a card. */
   chapterImage?: { slug: string; file: string };
 }
@@ -22,7 +24,7 @@ export interface OgCard {
 /** Every page's card. Add a line here when you add a page. */
 export async function getOgCards(): Promise<OgCard[]> {
   const cards: OgCard[] = [
-    { path: 'home', title: 'Digital Drinks', kicker: 'Free, friendly meetups for tech, startup and creative people' },
+    { path: 'home', title: 'Digital Drinks', logoTitle: true, kicker: 'Free, friendly meetups for tech, startup and creative people' },
     { path: 'playbook', title: 'Start a chapter', kicker: 'The Digital Drinks playbook' },
     { path: 'style', title: 'Style guide', kicker: 'Digital Drinks brand, colours and type' },
     { path: 'press', title: 'Press', kicker: 'Digital Drinks press pack' },
@@ -61,7 +63,9 @@ async function loadFonts() {
   ];
 }
 
-let mug: string | undefined;
+// Satori can't draw the wordmark SVG's masks itself, so it gets a PNG of it.
+let wordmark: string | undefined;
+const WORDMARK_RATIO = 1180 / 1426;
 
 // Satori takes plain objects shaped like JSX elements.
 type Node = { type: string; props: Record<string, unknown> & { children?: unknown } };
@@ -72,7 +76,15 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown, ex
 
 export async function renderOgCard(card: OgCard): Promise<Buffer> {
   fonts ??= await loadFonts();
-  mug ??= `data:image/svg+xml;base64,${(await readFile(join(root, 'public/favicon.svg'))).toString('base64')}`;
+  if (!wordmark) {
+    const svg = await readFile(join(root, 'public/shared/brand/digital-drinks-wordmark.svg'), 'utf8');
+    const png = new Resvg(svg, { fitTo: { mode: 'width', value: 800 } }).render().asPng();
+    wordmark = `data:image/png;base64,${png.toString('base64')}`;
+  }
+  const logo = (width: number) => {
+    const height = Math.round(width * WORDMARK_RATIO);
+    return el('img', { width, height }, undefined, { src: wordmark, width, height });
+  };
 
   const titleSize = card.title.length > 22 ? 84 : card.title.length > 14 ? 110 : 150;
 
@@ -91,11 +103,10 @@ export async function renderOgCard(card: OgCard): Promise<Buffer> {
       color: '#ffffff',
     },
     [
-      el('div', { display: 'flex', flexShrink: 0, fontSize: 30, fontWeight: 800, letterSpacing: 2, textTransform: 'uppercase', color: '#fec107' }, 'Digital Drinks'),
       el(
         'div',
         { display: 'flex', flexGrow: 1, alignItems: 'center', paddingBottom: 16 },
-        el(
+        card.logoTitle ? logo(400) : el(
           'div',
           {
             display: 'flex',
@@ -113,7 +124,7 @@ export async function renderOgCard(card: OgCard): Promise<Buffer> {
       ),
       el('div', { display: 'flex', flexShrink: 0, alignItems: 'center', justifyContent: 'space-between', gap: 40 }, [
         el('div', { display: 'flex', fontSize: 34, fontWeight: 600, lineHeight: 1.3, maxWidth: 860 }, card.kicker),
-        el('img', { width: 96, height: 117 }, undefined, { src: mug, width: 96, height: 117 }),
+        card.logoTitle ? null : logo(150),
       ]),
     ],
   );

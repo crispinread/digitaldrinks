@@ -9,6 +9,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PhotoSlot from '../../../components/chapter/PhotoSlot.astro';
 import LiteVideo from '../../../components/chapter/LiteVideo.astro';
 import LumaEvents from '../../../components/chapter/LumaEvents.astro';
+import Wordmark from '../../../components/Wordmark.astro';
 import { chapterImage, getLiveChapters, type ChapterEntry } from '../../../lib/chapters';
 import { formatEventDate, getLumaEvents } from '../../../lib/luma';
 import { centralUrl, chapterCanonical } from '../../../site.config';
@@ -86,8 +87,8 @@ const socials = [
     <header class="chapter-bar on-blue">
       <div class="wrap chapter-bar__inner">
         <a class="chapter-bar__brand" href="#main">
-          <img src="/favicon.svg" alt="" width="32" height="39" />
-          <span>{c.name} Digital Drinks</span>
+          <span>{c.name}</span>
+          <Wordmark width={64} />
         </a>
         <nav aria-label={`${c.name} Digital Drinks`}>
           <ul>
@@ -106,7 +107,7 @@ const socials = [
       <div class="hero__text">
         <h1 class="hero__title">
           <span class="display">{c.name}</span>
-          <span class="display display--small">Digital Drinks</span>
+          <Wordmark width={300} class="hero__wordmark" />
         </h1>
         <p class="lead">{c.tagline}</p>
         {
@@ -413,9 +414,9 @@ const socials = [
     font-size: clamp(3.5rem, 2rem + 8vw, 8.5rem);
   }
 
-  .hero__title .display--small {
-    font-size: clamp(2rem, 1.2rem + 4vw, 4.4rem);
-    color: var(--dd-white);
+  .hero__title :global(.hero__wordmark) {
+    width: clamp(10rem, 6rem + 18vw, 19rem);
+    margin-top: 0.75rem;
   }
 
   .hero__next {
