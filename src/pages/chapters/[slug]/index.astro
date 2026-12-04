@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getLiveChapters, type ChapterEntry } from '../../../lib/chapters';
+import { chapterCanonical } from '../../../site.config';
+
+export async function getStaticPaths() {
+  const chapters = await getLiveChapters();
+  return chapters.map((chapter) => ({ params: { slug: chapter.data.slug }, props: { chapter } }));
+}
+
+const { chapter } = Astro.props as { chapter: ChapterEntry };
+const c = chapter.data;
+---
+
+<BaseLayout
+  title={`${c.name} Digital Drinks`}
+  fullTitle
+  description={c.tagline}
+  ogImage="/favicon.svg"
+  canonical={chapterCanonical(c.slug)}
+  chapterName={c.name}
+>
+  <h1>{c.name} Digital Drinks</h1>
+</BaseLayout>

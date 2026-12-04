@@ -1,0 +1,79 @@
+# Leeds is the first chapter and the reference example. Copy this file to start a new one.
+# Only slug, name, status, contact_email and luma.calendar_url are required.
+# Photos, organiser photos and sponsor logos go in src/assets/chapters/leeds/.
+
+slug: leeds
+name: Leeds
+status: approved            # approved | pending | paused. Only approved chapters get a public site.
+tagline: Your friendly meetup for the tech, startup and creative folks in Leeds.
+founded: 2016
+schedule: Last Thursday of every month, 7pm to 9pm, at venues across Leeds city centre.
+announcement:
+  text: Named Facilitator of the Year at the Leeds Digital Festival Awards 2026.
+  url: https://www.linkedin.com/posts/leeds-digital-festival-awards_ldfawards-activity-7511707831524384769-NVXS
+contact_email: hello@leedsdigitaldrinks.com
+
+luma:
+  # TODO: the Leeds Luma calendar's public URL.
+  calendar_url: https://lu.ma/CALENDAR_ID
+  # TODO: the calendar ID from Luma's embed code (starts cal-). Until it's set, the page links to Luma instead of embedding it.
+  calendar_id: ""
+
+socials:
+  linkedin: https://www.linkedin.com/company/leedsdigitaldrinks
+  instagram: https://www.instagram.com/leedsdigitaldrinks
+  x: https://x.com/leedsdigidrinks
+
+newsletter_embed: ""        # TODO: Beehiiv embed URL for the Leeds newsletter, if there is one.
+
+video:
+  provider: file            # youtube | vimeo | file
+  src: https://pub-aa112dbee3b64138b0e280b0f915b527.r2.dev/Leeds%20Digital%20Drinks.mp4
+  title: A night at Leeds Digital Drinks
+  poster: summer-social.jpg
+
+get_involved:
+  volunteer_url: https://airtable.com/appbBgh3XMAwOwTiz/pagUUTW38I1xYdc3O/form
+  speaker_url: ""           # optional. Without it, the button emails contact_email.
+  sponsor_url: ""           # optional. Without it, the button emails contact_email.
+
+organisers:
+  - name: Ash Wesley
+    role: Co-founder
+    photo: ash-wesley.png
+    linkedin: https://www.linkedin.com/in/ashtonawesley/
+    bio: >-
+      Ash co-founded Leeds Digital Drinks in 2016 and co-hosted the Founders Friday series and Startup Weekend Leeds.
+      After a few years organising AI and web design conferences in London and Manchester, he's back in Leeds,
+      taking the meetup back to its roots. He works as a technology consultant and educator.
+  - name: Crispin Read
+    role: Organiser
+    photo: crispin-read.png
+    linkedin: https://www.linkedin.com/in/crispinread/
+    bio: >-
+      Crispin is CEO of The Coders Guild, a digital skills training provider, and chairs the AI and Automation
+      Apprenticeship Trailblazer Group with Skills England. He's a big believer in peer learning, where people
+      share what they know directly with each other.
+  - name: Kat Plant
+    role: Organiser
+    photo: kat-plant.png
+    linkedin: https://www.linkedin.com/in/katplant/
+    bio: >-
+      Kat has twenty years of experience in tech and communications. She's Client Relations Manager at IDS Group
+      and a board member for the Leeds Digital Ball, and she's passionate about making the Leeds tech scene a
+      warm, inclusive place where people look out for each other.
+
+# TODO: confirm these venue partners are current, and add their logos and links.
+sponsors:
+  - name: Barclays Eagle Labs
+  - name: YouPlatforms
+
+# Listed in the order they fill the photo slots on the page. The first one is the hero.
+# Add an alt line describing who's in the photo and what's happening.
+photos:
+  - file: event-crowd.jpg
+    alt: A packed room at Leeds Digital Drinks, people with lanyards chatting and laughing together.
+  - file: summer-social.jpg
+    alt: Two people talking over a pint at a Leeds Digital Drinks summer social.
+
+og_image: og-banner.png

@@ -65,31 +65,43 @@ LICENSE-CONTENT      CC BY-SA 4.0, for written content
 
 Each chapter is one YAML file. Validate it with an Astro content collection schema (Zod) so a bad file fails the build rather than publishing a broken site.
 
+The schema lives in `src/content.config.ts` and `src/content/chapters/leeds.yml` is the full worked example. In short:
+
 ```yaml
-slug: leeds
+slug: leeds                 # must match the file name; lowercase, numbers, hyphens
 name: Leeds
 status: approved            # approved | pending | paused
 tagline: Your friendly meetup for the tech, startup and creative folks in Leeds.
 founded: 2016
+schedule: Last Thursday of every month, 7pm to 9pm   # optional, shown in the hero
+announcement: { text: "", url: "" }                  # optional banner, e.g. an award
 contact_email: hello@leedsdigitaldrinks.com
 luma:
   calendar_url: https://lu.ma/CALENDAR_ID
+  calendar_id: cal-XXXX     # optional, from Luma's embed code; without it the page links to Luma
 socials:
   linkedin: https://www.linkedin.com/company/leedsdigitaldrinks
   instagram: https://www.instagram.com/leedsdigitaldrinks
   x: https://x.com/leedsdigidrinks
 newsletter_embed: ""        # optional, e.g. Beehiiv embed URL
 video:
-  provider: youtube         # youtube | vimeo
-  id: ""
+  provider: youtube         # youtube | vimeo | file
+  id: ""                    # YouTube or Vimeo ID
+  src: ""                   # for provider: file, the MP4 URL
   title: Christmas social 2026
+  poster: ""                # optional thumbnail file
+get_involved:               # optional; buttons fall back to emailing contact_email
+  volunteer_url: ""
+  speaker_url: ""
+  sponsor_url: ""
 organisers:
-  - name: Ash Wesley
-  - name: Crispin Read
-  - name: Kat Plant
-sponsors: []                # name, url, logo path
-photos: []                  # paths under public/chapters/<slug>/
+  - name: Ash Wesley        # also role, bio, photo, linkedin, all optional
+sponsors: []                # name, url, logo file
+photos: []                  # file names in src/assets/chapters/<slug>/, with alt text
+og_image: ""                # optional 1200 x 630 file; otherwise one is generated
 ```
+
+Files named in `photos`, `poster`, `photo`, `logo` and `og_image` live in `src/assets/chapters/<slug>/`. A missing file fails the build.
 
 Only `slug`, `name`, `status`, `contact_email` and `luma.calendar_url` are required. Everything else falls back to sensible defaults or is hidden.
 

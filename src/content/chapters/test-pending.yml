@@ -1,0 +1,10 @@
+# Test fixture, not a real chapter. It proves a pending chapter publishes nothing:
+# `npm run build` fails if dist/ contains a page for it.
+# Safe to delete once there's a real pending chapter in the repo doing the same job.
+
+slug: test-pending
+name: Test City
+status: pending
+contact_email: test@example.com
+luma:
+  calendar_url: https://lu.ma/example
