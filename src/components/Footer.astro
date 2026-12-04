@@ -1,0 +1,90 @@
+---
+import { centralUrl, site } from '../site.config';
+
+interface Props {
+  /** Shown above the standard links, e.g. a chapter's contact details. */
+  chapterName?: string;
+}
+
+const { chapterName } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-blue">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="footer-mark" href={centralUrl('/')}>
+        <img src="/favicon.svg" alt="" width="40" height="49" />
+        <span>{chapterName ? 'Part of Digital Drinks' : 'Digital Drinks'}</span>
+      </a>
+      <p class="footer-note">
+        {
+          chapterName
+            ? `${chapterName} Digital Drinks is one of a growing number of free, volunteer-run meetups for tech, startup and creative people.`
+            : 'Free, volunteer-run, friendly meetups for tech, startup and creative people. Started in Leeds in 2016.'
+        }
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="footer-links">
+        <li><a href={centralUrl('/')}>{site.domain}</a></li>
+        <li><a href={centralUrl('/playbook/')}>Start a chapter</a></li>
+        <li><a href={centralUrl('/playbook/code-of-conduct/')}>Code of conduct</a></li>
+        <li><a href={centralUrl('/press/')}>Press</a></li>
+        <li><a href={centralUrl('/style/')}>Style guide</a></li>
+        <li><a href={centralUrl('/open-source/')}>Open source and licence</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-legal">
+    <p>
+      © {year} Digital Drinks. Code under the MIT licence, written content under CC BY-SA 4.0.
+      The name, logos and photos are not openly licensed. <a href={centralUrl('/open-source/')}>Read the details</a>.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 3rem 2rem;
+    background: var(--dd-blue-dark);
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  .footer-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .footer-note {
+    max-width: 34ch;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 2 10rem;
+  }
+
+  .footer-links li {
+    padding-block: 0.3rem;
+  }
+
+  .footer-legal {
+    margin-block-start: 2rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.3);
+    font-size: var(--step--1);
+  }
+</style>

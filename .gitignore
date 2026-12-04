@@ -1,0 +1,21 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables, never commit API keys
+.env
+.env.*
+!.env.example
+
+# Cloudflare
+.wrangler/
+worker/.wrangler/
+
+# macOS
+.DS_Store

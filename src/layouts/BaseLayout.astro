@@ -1,0 +1,66 @@
+---
+import '@fontsource/montserrat/latin-400.css';
+import '@fontsource/montserrat/latin-400-italic.css';
+import '@fontsource/montserrat/latin-600.css';
+import '@fontsource/montserrat/latin-800.css';
+import '@fontsource/bakbak-one/latin-400.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../site.config';
+
+interface Props {
+  /** Page title. The site name is added unless fullTitle is set. */
+  title: string;
+  fullTitle?: boolean;
+  description: string;
+  /** Path of the Open Graph image on the central site, e.g. /og/press.png */
+  ogImage: string;
+  ogImageAlt?: string;
+  /** Absolute canonical URL. Defaults to this page on digitaldrinks.org. */
+  canonical?: string;
+  /** Chapter pages have their own header and a chapter footer. */
+  chapterName?: string;
+}
+
+const { title, fullTitle = false, description, ogImage, ogImageAlt, canonical, chapterName } = Astro.props;
+
+const pageTitle = fullTitle ? title : `${title} | ${site.name}`;
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site.url).href;
+const ogImageUrl = new URL(ogImage, site.url).href;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#363ede" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt ?? pageTitle} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {chapterName ? <slot name="header" /> : <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    <Footer chapterName={chapterName} />
+  </body>
+</html>

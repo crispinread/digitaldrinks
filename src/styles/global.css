@@ -1,0 +1,272 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--dd-black);
+  background: var(--dd-white);
+}
+
+img,
+video,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: var(--dd-blue);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.08em;
+}
+
+a:hover {
+  color: var(--dd-blue-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--dd-black);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--dd-yellow);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -10rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--dd-yellow);
+  color: var(--dd-black);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--space), 72rem);
+  margin-inline: auto;
+}
+
+.wrap-narrow {
+  width: min(100% - 2 * var(--space), 46rem);
+  margin-inline: auto;
+}
+
+/*
+  The display style: heavy caps, thick white outline, hard black offset shadow.
+  paint-order puts the stroke behind the fill so the letters keep their weight.
+  drop-shadow shadows the outline as well as the letters, which text-shadow can't.
+  Colour defaults to yellow, for use on blue. Use .display--blue on white or yellow.
+*/
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  color: var(--dd-yellow);
+  -webkit-text-stroke: var(--outline) var(--dd-white);
+  paint-order: stroke fill;
+  filter: drop-shadow(var(--shadow-offset) var(--shadow-offset) 0 var(--dd-black));
+}
+
+.display--blue {
+  color: var(--dd-blue);
+}
+
+.display--plain {
+  -webkit-text-stroke: 0;
+  filter: none;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: var(--step-3);
+  line-height: 1;
+  margin: 0 0 0.5em;
+  color: var(--dd-blue);
+}
+
+.on-blue .section-title {
+  color: var(--dd-yellow);
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.on-blue {
+  background: var(--dd-blue);
+  color: var(--dd-white);
+}
+
+.on-blue a:not(.button) {
+  color: var(--dd-white);
+}
+
+.on-yellow {
+  background: var(--dd-yellow);
+  color: var(--dd-black);
+}
+
+.on-yellow a:not(.button) {
+  color: var(--dd-black);
+}
+
+.on-tint {
+  background: var(--dd-blue-tint);
+}
+
+.section {
+  padding-block: clamp(3rem, 2rem + 5vw, 6rem);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: 48px;
+  padding: 0.7em 1.4em;
+  border: 3px solid var(--dd-black);
+  border-radius: 999px;
+  background: var(--dd-yellow);
+  color: var(--dd-black);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--dd-black);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.button:hover {
+  color: var(--dd-black);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--dd-black);
+}
+
+.button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--dd-black);
+}
+
+.button--white {
+  background: var(--dd-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button:hover,
+  .button:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+.todo {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 2px dashed var(--dd-black);
+  border-radius: var(--radius);
+  background: var(--dd-yellow-tint);
+  color: var(--dd-black);
+  font-size: var(--step--1);
+}
+
+.prose > * + * {
+  margin-block-start: 1em;
+}
+
+.prose h2 {
+  font-size: var(--step-2);
+  margin-block-start: 1.8em;
+  color: var(--dd-blue);
+}
+
+.prose h3 {
+  font-size: var(--step-1);
+  margin-block-start: 1.5em;
+}
+
+.prose li + li {
+  margin-block-start: 0.4em;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: 1rem 1.25rem;
+  border-inline-start: 6px solid var(--dd-yellow);
+  background: var(--dd-blue-tint);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.prose code {
+  font-size: 0.9em;
+  background: var(--dd-blue-tint);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.prose pre {
+  white-space: pre-wrap;
+  padding: 1rem;
+  background: var(--dd-blue-tint);
+  border-radius: var(--radius);
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+}

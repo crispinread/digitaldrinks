@@ -1,0 +1,42 @@
+/*
+  Digital Drinks brand tokens.
+
+  This file is the single source for colour and type. The live style guide at
+  /style reads this file at build time, so anything added here shows up there.
+
+  Format the style guide understands:
+    a group heading:  /* @group Name * /   (without the space before the slash)
+    a token:          --name: value; /* Label: notes * /
+*/
+
+:root {
+  /* @group Brand colours */
+  --dd-blue: #363ede; /* Primary blue: backgrounds, links and headings. White text on it passes AA. */
+  --dd-yellow: #fec107; /* Secondary yellow: display type on blue, buttons with black text. Never put white text on it. */
+  --dd-black: #111111; /* Black: body text, outlines and the hard offset shadow. */
+  --dd-white: #ffffff; /* White: page background and the display outline. */
+
+  /* @group Supporting colours */
+  --dd-blue-dark: #2028b0; /* Dark blue: hover states and footers. */
+  --dd-blue-tint: #eef0ff; /* Blue tint: quiet section backgrounds. */
+  --dd-yellow-tint: #fff4cf; /* Yellow tint: callouts and TODO notes. */
+  --dd-grey: #555555; /* Grey: secondary text on white. Passes AA. */
+
+  /* @group Typefaces */
+  --font-display: 'Bakbak One', 'Arial Black', Impact, sans-serif; /* Display: headings, all caps. Placeholder until Ash confirms the face from the Canva source files. */
+  --font-body: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif; /* Body: everything else. */
+
+  /* @group Type scale */
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem); /* Small print */
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem); /* Body */
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem); /* Lead paragraph */
+  --step-2: clamp(1.6rem, 1.4rem + 1vw, 2.2rem); /* Section heading */
+  --step-3: clamp(2.2rem, 1.8rem + 2vw, 3.4rem); /* Page heading */
+  --step-4: clamp(3rem, 2.2rem + 4.5vw, 6.5rem); /* Hero */
+
+  /* @group Shape */
+  --radius: 14px; /* Corner radius for cards and photos */
+  --outline: 0.09em; /* Display outline thickness, relative to the text size */
+  --shadow-offset: 0.07em; /* Display hard shadow offset, relative to the text size */
+  --space: clamp(1rem, 0.8rem + 1vw, 1.5rem); /* Base spacing unit */
+}
