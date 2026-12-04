@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const sections = (await getCollection('playbook')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Start a Digital Drinks in your town"
+  description="The Digital Drinks playbook: everything you need to start and run a free, friendly meetup for tech, startup and creative people in your town."
+  ogImage="/og/playbook.png"
+>
+  <section class="section on-blue">
+    <div class="wrap-narrow">
+      <h1 class="display" style="font-size: var(--step-4); margin-top: 0">The playbook</h1>
+      <p class="lead">
+        Everything you need to start a Digital Drinks in your town, step by step. No technical knowledge needed, and
+        nothing here needs a paid account.
+      </p>
+      <p><a class="button" href="/playbook/get-approved/">Get in touch</a></p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap-narrow">
+      <ol class="toc">
+        {
+          sections.map((section) => (
+            <li>
+              <a href={`/playbook/${section.id}/`}>
+                <strong>{section.data.title}</strong>
+                <span>{section.data.description}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="licence-note">
+        The playbook is shared under <a href="/open-source/">CC BY-SA 4.0</a>. You're welcome to reuse and adapt it, with
+        credit.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .toc {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .toc li {
+    counter-increment: step;
+  }
+
+  .toc a {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 0 1rem;
+    padding: 1.25rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    color: var(--dd-black);
+    text-decoration: none;
+    box-shadow: 5px 5px 0 var(--dd-black);
+  }
+
+  .toc a::before {
+    content: counter(step);
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--dd-blue);
+  }
+
+  .toc a:hover strong {
+    text-decoration: underline;
+  }
+
+  .toc strong {
+    font-size: var(--step-1);
+  }
+
+  .licence-note {
+    margin-block-start: 2.5rem;
+    font-size: var(--step--1);
+  }
+</style>

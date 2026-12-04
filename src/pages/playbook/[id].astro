@@ -1,0 +1,135 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  const sections = (await getCollection('playbook')).sort((a, b) => a.data.order - b.data.order);
+  return sections.map((section, i) => ({
+    params: { id: section.id },
+    props: { section, previous: sections[i - 1], next: sections[i + 1], total: sections.length },
+  }));
+}
+
+interface Props {
+  section: CollectionEntry<'playbook'>;
+  previous?: CollectionEntry<'playbook'>;
+  next?: CollectionEntry<'playbook'>;
+  total: number;
+}
+
+const { section, previous, next, total } = Astro.props;
+const { Content } = await render(section);
+const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Starting a Digital Drinks chapter')}`;
+---
+
+<BaseLayout
+  title={`${section.data.title}: the Digital Drinks playbook`}
+  description={section.data.description}
+  ogImage={`/og/playbook/${section.id}.png`}
+>
+  <section class="section on-blue page-head">
+    <div class="wrap-narrow">
+      <p class="crumb"><a href="/playbook/">The playbook</a>, step {section.data.order} of {total}</p>
+      <h1 class="page-title">{section.data.title}</h1>
+      <p class="lead">{section.data.description}</p>
+    </div>
+  </section>
+
+  <article class="section">
+    <div class="wrap-narrow prose">
+      <Content />
+
+      {
+        section.data.form && (
+          <section class="enquiry" aria-labelledby="enquiry-title">
+            <h2 id="enquiry-title">Get in touch</h2>
+            {site.enquiryFormUrl ? (
+              <iframe
+                src={site.enquiryFormUrl}
+                title="Start a Digital Drinks chapter: enquiry form"
+                loading="lazy"
+                width="100%"
+                height="600"
+              />
+            ) : (
+              <p>
+                Email <a href={mailto}>{site.contactEmail}</a> with your town, who's helping and when you'd like to start.
+              </p>
+            )}
+            <p class="enquiry__fallback">
+              If the form doesn't load, email <a href={mailto}>{site.contactEmail}</a> instead.
+            </p>
+          </section>
+        )
+      }
+    </div>
+  </article>
+
+  <nav class="wrap-narrow pager" aria-label="Playbook">
+    {previous ? <a href={`/playbook/${previous.id}/`}>Back: {previous.data.title}</a> : <span />}
+    {next ? <a href={`/playbook/${next.id}/`}>Next: {next.data.title}</a> : <a href="/playbook/">All sections</a>}
+  </nav>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(2rem, 1.5rem + 3vw, 4rem);
+  }
+
+  .crumb {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .page-title {
+    margin: 0.5rem 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-3);
+    text-transform: uppercase;
+    color: var(--dd-yellow);
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.5rem;
+    border-block-end: 1px solid #ccc;
+    text-align: start;
+  }
+
+  .enquiry {
+    margin-block-start: 3rem;
+    padding: 1.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-yellow-tint);
+  }
+
+  .enquiry h2 {
+    margin-block-start: 0;
+  }
+
+  .enquiry iframe {
+    border: 0;
+  }
+
+  .enquiry__fallback {
+    font-size: var(--step--1);
+  }
+
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0 4rem;
+    font-weight: 600;
+  }
+</style>
