@@ -26,6 +26,12 @@ for (const file of pages) {
   if (!/<title>[^<]+<\/title>/.test(html)) problems.push(`${page}: no <title>`);
   if (!/<meta name="description" content="[^"]+"/.test(html)) problems.push(`${page}: no meta description`);
   if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) problems.push(`${page}: no og:image`);
+  // Astro drops the space at a line break before an inline element, so "email\n<a>" renders as "email<a>".
+  // Add {' '} at the end of the line before it.
+  const body = html.slice(html.indexOf('<body'));
+  for (const [glued] of body.matchAll(/\w[\w,.:]{0,12}<(?:a|code)[ >]/g)) {
+    problems.push(`${page}: missing space before a link or code in "${glued}". Add {' '} at the end of the previous line.`);
+  }
 }
 
 // Every approved chapter has a page. Pending and paused chapters have nothing at all.

@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { chapterImage, getLiveChapters } from '../lib/chapters';
+import { chapterUrl, site } from '../site.config';
+
+const pack = await getEntry('press', 'press-pack');
+if (!pack) throw new Error('src/content/press/press-pack.md is missing.');
+const { Content } = await render(pack);
+
+const chapters = await getLiveChapters();
+// The people behind Digital Drinks are the Leeds organisers, who run the core team.
+const leeds = chapters.find((c) => c.data.slug === 'leeds');
+const people = leeds?.data.organisers ?? [];
+
+const downloads = [
+  { file: '/shared/brand/digital-drinks-mug.svg', label: 'Digital Drinks mug icon', format: 'SVG' },
+  { file: '/shared/brand/leeds-digital-drinks-logo.jpg', label: 'Leeds Digital Drinks logo', format: 'JPG, 400 x 400' },
+  { file: '/shared/brand/leeds-digital-drinks-banner.png', label: 'Leeds Digital Drinks banner with photos', format: 'PNG, 1200 x 630' },
+];
+---
+
+<BaseLayout title="Press" description={pack.data.description} ogImage="/og/press.png">
+  <section class="section on-blue">
+    <div class="wrap-narrow">
+      <h1 class="display" style="font-size: var(--step-4); margin-top: 0">Press</h1>
+      <p class="lead">
+        Everything you need to write about Digital Drinks. For interviews, photos or anything else, email{" "}
+        <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+      </p>
+    </div>
+  </section>
+
+  <article class="section">
+    <div class="wrap-narrow prose">
+      <Content />
+    </div>
+  </article>
+
+  <section class="section on-tint" aria-labelledby="chapters-title">
+    <div class="wrap-narrow">
+      <h2 class="section-title" id="chapters-title">Chapters</h2>
+      <ul class="chapter-list">
+        {
+          chapters.map((c) => (
+            <li>
+              <a href={chapterUrl(c.data.slug)}>{c.data.name} Digital Drinks</a>
+              {c.data.founded && <span> since {c.data.founded}</span>}
+              {c.data.schedule && <span>. {c.data.schedule}</span>}
+            </li>
+          ))
+        }
+      </ul>
+      <p>New chapters are added as they're approved. <a href="/playbook/">Start one in your town</a>.</p>
+    </div>
+  </section>
+
+  {
+    people.length > 0 && (
+      <section class="section" aria-labelledby="people-title">
+        <div class="wrap">
+          <h2 class="section-title" id="people-title">
+            The people behind it
+          </h2>
+          <ul class="people">
+            {people.map((person) => (
+              <li>
+                {person.photo && (
+                  <Image src={chapterImage('leeds', person.photo)} alt="" widths={[200, 400]} sizes="160px" loading="lazy" class="person__photo" />
+                )}
+                <h3>{person.name}</h3>
+                {person.role && <p class="role">{person.role}, Leeds Digital Drinks</p>}
+                {person.bio && <p>{person.bio}</p>}
+                {person.linkedin && (
+                  <p>
+                    <a href={person.linkedin}>{person.name} on LinkedIn</a>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section on-yellow" aria-labelledby="brand-title">
+    <div class="wrap-narrow">
+      <h2 class="section-title" id="brand-title">Brand kit</h2>
+      <p>
+        Primary blue <code>#363EDE</code>, secondary yellow <code>#FEC107</code>. Colours, type and usage are in the{" "}
+        <a href="/style/">style guide</a>.
+      </p>
+      <ul class="downloads">
+        {
+          downloads.map((d) => (
+            <li>
+              <a href={d.file} download>
+                {d.label}
+              </a>{' '}
+              <span>({d.format})</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="todo">TODO: a Digital Drinks wordmark and logo pack, once Ash has the Canva source files.</p>
+      <p>
+        Photos of our events are available on request. They show real people, so please ask before using them and don't
+        alter them.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="contact-title">
+    <div class="wrap-narrow">
+      <h2 class="section-title" id="contact-title">Contact</h2>
+      <p class="lead">Email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+      {
+        leeds && (
+          <p>
+            Follow Leeds Digital Drinks on{' '}
+            {leeds.data.socials.linkedin && <a href={leeds.data.socials.linkedin}>LinkedIn</a>},{' '}
+            {leeds.data.socials.instagram && <a href={leeds.data.socials.instagram}>Instagram</a>} and{' '}
+            {leeds.data.socials.x && <a href={leeds.data.socials.x}>X</a>}.
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .chapter-list {
+    padding-inline-start: 1.25rem;
+    font-size: var(--step-1);
+  }
+
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .people h3 {
+    margin: 1rem 0 0;
+    font-size: var(--step-1);
+  }
+
+  .role {
+    margin-block-start: 0.2rem;
+    color: var(--dd-blue);
+    font-weight: 800;
+  }
+
+  .person__photo {
+    width: 10rem;
+    height: 10rem;
+    border: 3px solid var(--dd-black);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .downloads {
+    display: grid;
+    gap: 0.5rem;
+    padding-inline-start: 1.25rem;
+    font-weight: 600;
+  }
+
+  code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--dd-white);
+  }
+</style>
