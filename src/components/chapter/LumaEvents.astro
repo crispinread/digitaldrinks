@@ -1,0 +1,105 @@
+---
+/**
+ * Upcoming events. With a Luma API key at build time, events render as plain
+ * HTML. Otherwise, Luma's free calendar embed. If there's no calendar ID yet,
+ * a simple link to the Luma calendar.
+ */
+import { formatEventDate, type LumaEvent } from '../../lib/luma';
+
+interface Props {
+  chapterName: string;
+  calendarUrl: string;
+  calendarId?: string;
+  events: LumaEvent[] | null;
+}
+
+const { chapterName, calendarUrl, calendarId, events } = Astro.props;
+---
+
+{
+  events ? (
+    events.length ? (
+      <ol class="event-list">
+        {events.map((event) => (
+          <li>
+            <a href={event.url}>
+              <time datetime={event.start.toISOString()}>{formatEventDate(event)}</time>
+              <strong>{event.name}</strong>
+              {event.location && <span>{event.location}</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="event-empty">
+        Nothing on the calendar right now. <a href={calendarUrl}>Follow the {chapterName} calendar on Luma</a> and you'll hear
+        about the next one first.
+      </p>
+    )
+  ) : calendarId ? (
+    <iframe
+      class="luma-embed"
+      src={`https://luma.com/embed/calendar/${calendarId}/events?lt=light`}
+      title={`Upcoming ${chapterName} Digital Drinks events on Luma`}
+      loading="lazy"
+      width="600"
+      height="450"
+      allowfullscreen
+    />
+  ) : (
+    <p class="event-empty">
+      Our events are listed on Luma. Follow the calendar there to register and get a reminder before each one.
+    </p>
+  )
+}
+
+<p><a class="button" href={calendarUrl}>See all events on Luma</a></p>
+
+<style>
+  .event-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .event-list a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-white);
+    color: var(--dd-black);
+    text-decoration: none;
+    box-shadow: 6px 6px 0 var(--dd-black);
+  }
+
+  .event-list a:hover strong {
+    text-decoration: underline;
+  }
+
+  .event-list time {
+    color: var(--dd-blue);
+    font-weight: 800;
+  }
+
+  .event-list strong {
+    font-size: var(--step-1);
+  }
+
+  .luma-embed {
+    width: 100%;
+    height: 34rem;
+    margin-block-end: 2rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-white);
+  }
+
+  .event-empty {
+    max-width: 40ch;
+    font-size: var(--step-1);
+  }
+</style>
