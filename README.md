@@ -99,7 +99,7 @@ UK English. Friendly, plain and peer to peer. No em dashes, no rhetorical questi
 - **Written content** (the playbook, code of conduct, prompts and site copy) is under CC BY-SA 4.0. See [LICENSE-CONTENT](LICENSE-CONTENT).
 - **The Digital Drinks name, logos and chapter subdomains are not covered by either licence.** They're only for approved chapters. You're welcome to use the code and playbook for your own meetup under a different name.
 - **Photos are not openly licensed**, because they show real people. Approved chapters can use the shared photos to promote Digital Drinks only.
-- **Fonts**: Bakbak One and Montserrat are under the SIL Open Font License.
+- **Fonts**: New Amsterdam (the logo), Bakbak One and Montserrat are all under the SIL Open Font License.
 
 ## Suggest a change
 

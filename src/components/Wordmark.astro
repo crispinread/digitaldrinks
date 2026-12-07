@@ -1,29 +1,117 @@
 ---
 /**
- * The Digital Drinks wordmark. Use it wherever the name appears as a logo,
- * never in the middle of running copy.
- * The file lives in public/shared/ so chapter subdomains can load it too.
+ * The Digital Drinks logo, as real text: New Amsterdam in white, with a black
+ * outline, black depth down and to the left, and a white outline round the
+ * whole block, tilted up to the right. Pass a town to put its name on top,
+ * e.g. LEEDS / DIGITAL / DRINKS.
+ *
+ * The outline and depth come from one SVG filter. A filter's sizes are in
+ * pixels and don't follow the font size, so each size gets its own filter.
+ * For a logo that changes size, pass sizes for each breakpoint.
+ *
+ * Use it wherever the name stands on its own as a logo, never in running copy.
+ * The official artwork, for downloads and print, is in public/shared/brand/.
  */
-interface Props {
-  /** Rendered width in pixels. The height follows the artwork's shape. */
-  width: number;
-  /** Leave as "Digital Drinks" unless the text around it already says the name. */
-  alt?: string;
-  class?: string;
-  loading?: 'eager' | 'lazy';
+interface Size {
+  /** Font size in pixels. */
+  px: number;
+  /** Applies from this viewport width up, e.g. "48rem". Leave out for the smallest size. */
+  from?: string;
 }
 
-const { width, alt = 'Digital Drinks', class: className, loading = 'eager' } = Astro.props;
-// The artwork is 1426 x 1180 once cropped to its edges.
-const height = Math.round((width * 1180) / 1426);
+interface Props {
+  /** Font size in pixels, or one size per breakpoint. */
+  size: number | Size[];
+  /** A chapter's name, shown as the first line. */
+  town?: string;
+  class?: string;
+}
+
+const { size, town, class: className } = Astro.props;
+const sizes: Size[] = typeof size === 'number' ? [{ px: size }] : size;
+// Built from the settings, so builds are repeatable. Two identical logos on one
+// page share identical filters, which is harmless.
+const id = `dd-logo-${sizes.map((s) => s.px).join('-')}${town ? `-${town.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : ''}`;
+
+// Proportions taken from the official artwork, as a share of the font size.
+// Radii under 1px don't draw reliably, so they never go below 1.
+const filterFor = (px: number) => {
+  const r = (share: number) => Math.max(1, Math.round(px * share * 10) / 10);
+  return { line: r(0.03), step: r(0.024), outline: r(0.036) };
+};
+
+const css = sizes
+  .map(({ px, from }) => {
+    const rule = `.${id}{font-size:${px}px;filter:url(#${id}-${px})}`;
+    return from ? `@media (min-width:${from}){${rule}}` : rule;
+  })
+  .join('');
 ---
 
-<img src="/shared/brand/digital-drinks-wordmark.svg" {alt} {width} {height} {loading} decoding="async" class:list={['wordmark', className]} />
+<span class:list={['dd-logo', id, className]}>
+  {town && <span class="dd-logo__line">{town}</span>}{' '}
+  <span class="dd-logo__line">Digital</span>{' '}
+  <span class="dd-logo__line">Drinks</span>
+</span>
+<svg class="dd-logo__defs" width="0" height="0" aria-hidden="true" focusable="false">
+  {
+    sizes.map(({ px }) => {
+      const f = filterFor(px);
+      return (
+        <filter id={`${id}-${px}`} x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius={f.line} result="thick" />
+          <feOffset in="thick" dx={-f.step} dy={f.step} result="d1" />
+          <feOffset in="thick" dx={-f.step * 2} dy={f.step * 2} result="d2" />
+          <feOffset in="thick" dx={-f.step * 3} dy={f.step * 3} result="d3" />
+          <feMerge result="black">
+            <feMergeNode in="d3" />
+            <feMergeNode in="d2" />
+            <feMergeNode in="d1" />
+            <feMergeNode in="thick" />
+          </feMerge>
+          <feMorphology in="black" operator="dilate" radius={f.outline} result="halo" />
+          <feFlood flood-color="#fff" />
+          <feComposite in2="halo" operator="in" result="white" />
+          <feFlood flood-color="#000" />
+          <feComposite in2="black" operator="in" result="blackfill" />
+          <feMerge>
+            <feMergeNode in="white" />
+            <feMergeNode in="blackfill" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      );
+    })
+  }
+</svg>
+<Fragment set:html={`<style>${css}</style>`} />
 
 <style>
-  .wordmark {
+  .dd-logo {
+    display: inline-block;
+    /* Room for the outlines and depth, which draw outside the letters, and for the tilt. */
+    padding: 0.1em 0.12em 0.16em 0.18em;
+    margin-block: 0.2em;
+    color: var(--dd-white);
+    font-family: var(--font-logo);
+    /* Keeps the fallback font the same height while New Amsterdam loads. */
+    font-size-adjust: cap-height from-font;
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: skewY(-9deg);
+  }
+
+  .dd-logo__line {
     display: block;
-    max-width: 100%;
-    height: auto;
+  }
+
+  .dd-logo__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
   }
 </style>

@@ -16,7 +16,7 @@ const chapters = await getLiveChapters();
   <section class="hero on-blue">
     <div class="wrap hero__grid">
       <div>
-        <h1 class="hero__title"><Wordmark width={420} /></h1>
+        <h1 class="hero__title"><Wordmark size={[{ px: 80 }, { px: 120, from: '48rem' }]} /></h1>
         <p class="lead">
           Free, friendly meetups for tech, startup and creative people. Networking for people who don't like networking.
         </p>
@@ -136,8 +136,8 @@ const chapters = await getLiveChapters();
   }
 
   .hero__title {
-    width: min(100%, 26rem);
     margin: 0 0 1.5rem;
+    line-height: 1;
   }
 
   .hero__actions {

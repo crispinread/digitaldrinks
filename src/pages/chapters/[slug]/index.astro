@@ -103,8 +103,7 @@ const socials = [
     <header class="chapter-bar on-blue">
       <div class="wrap chapter-bar__inner">
         <a class="chapter-bar__brand" href="#main">
-          <span>{c.name}</span>
-          <Wordmark width={64} />
+          <Wordmark size={16} town={c.name} />
         </a>
         <nav aria-label={`${c.name} Digital Drinks`}>
           <ul>
@@ -122,8 +121,7 @@ const socials = [
     <div class="wrap hero__grid">
       <div class="hero__text">
         <h1 class="hero__title">
-          <span class="display">{c.name}</span>
-          <Wordmark width={300} class="hero__wordmark" />
+          <Wordmark town={c.name} size={[{ px: 64 }, { px: 104, from: '48rem' }]} />
         </h1>
         <p class="lead">{c.tagline}</p>
         {
@@ -391,9 +389,6 @@ const socials = [
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    text-transform: uppercase;
     text-decoration: none;
   }
 
@@ -438,18 +433,8 @@ const socials = [
   }
 
   .hero__title {
-    display: grid;
-    gap: 0.1em;
     margin: 0 0 1.5rem;
-  }
-
-  .hero__title .display {
-    font-size: clamp(3.5rem, 2rem + 8vw, 8.5rem);
-  }
-
-  .hero__title :global(.hero__wordmark) {
-    width: clamp(10rem, 6rem + 18vw, 19rem);
-    margin-top: 0.75rem;
+    line-height: 1;
   }
 
   .hero__next {

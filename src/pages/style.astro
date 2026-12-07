@@ -80,7 +80,7 @@ const rating = (ratio: number) => (ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA large 
           typefaces.map((t) => (
             <div class="face">
               <p class="face__sample" style={`font-family: var(${t.name})`}>
-                {t.name === '--font-display' ? 'Digital Drinks' : 'Your friendly meetup'}
+                {t.name === '--font-body' ? 'Your friendly meetup' : 'Digital Drinks'}
               </p>
               <strong>{t.label}</strong>
               <p>{t.note}</p>
