@@ -14,8 +14,9 @@ announcement:
 contact_email: hello@leedsdigitaldrinks.com
 
 luma:
-  # TODO: the Leeds Luma calendar's public URL.
-  calendar_url: https://lu.ma/CALENDAR_ID
+  # The Leeds organiser profile on Luma. Swap for the calendar's own page if
+  # Leeds events move to a Luma calendar.
+  calendar_url: https://luma.com/user/leedsdigidrinks
   # TODO: the calendar ID from Luma's embed code (starts cal-). Until it's set, the page links to Luma instead of embedding it.
   calendar_id: ""
 
