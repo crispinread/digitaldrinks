@@ -46,6 +46,29 @@ const chapter = z
       .strictObject({ linkedin: optionalUrl, instagram: optionalUrl, x: optionalUrl })
       .default({ linkedin: undefined, instagram: undefined, x: undefined }),
     newsletter_embed: optionalUrl,
+    /** A short, silent MP4 that loops in a band across the page, like a moving photo. */
+    loop_video: z
+      .strictObject({
+        src: z.url({ protocol: /^https$/ }),
+        /** Shown until the video loads, and instead of it for people who prefer reduced motion. */
+        poster: assetFile,
+      })
+      .optional(),
+    /**
+     * Past events for the Past tab, newest first. Used when there's no Luma API
+     * key. With a key, past events come from Luma instead.
+     */
+    past_events: z
+      .array(
+        z.strictObject({
+          name: z.string().min(1),
+          date: z.coerce.date(),
+          venue: z.string().optional(),
+          url: optionalUrl,
+        }),
+      )
+      .default([]),
+    /** The feature video, played on click. */
     video: z
       .strictObject({
         provider: z.enum(['youtube', 'vimeo', 'file']),
@@ -59,7 +82,12 @@ const chapter = z
       })
       .optional(),
     get_involved: z
-      .strictObject({ volunteer_url: optionalUrl, speaker_url: optionalUrl, sponsor_url: optionalUrl })
+      .strictObject({
+        volunteer_url: optionalUrl,
+        /** Only set this if the chapter has talks. Without it, there's no Speak card. */
+        speaker_url: optionalUrl,
+        sponsor_url: optionalUrl,
+      })
       .default({ volunteer_url: undefined, speaker_url: undefined, sponsor_url: undefined }),
     organisers: z
       .array(

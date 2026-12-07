@@ -1,61 +1,185 @@
 ---
 /**
- * Upcoming events. With a Luma API key at build time, events render as plain
- * HTML. Otherwise, Luma's free calendar embed. If there's no calendar ID yet,
- * a simple link to the Luma calendar.
+ * Events, in two tabs: Upcoming and Past.
+ *
+ * Upcoming: with a Luma API key at build time, events render as plain HTML.
+ * Otherwise, Luma's free calendar embed. With no calendar ID either, a link.
+ *
+ * Past: from the API when there's a key, otherwise from past_events in the
+ * chapter's YAML. With neither, there's no Past tab.
  */
-import { formatEventDate, type LumaEvent } from '../../lib/luma';
+import { formatEventDate, formatEventDay, type LumaEvent } from '../../lib/luma';
 
 interface Props {
   chapterName: string;
   calendarUrl: string;
   calendarId?: string;
-  events: LumaEvent[] | null;
+  /** From the API, or null to use the embed. */
+  upcoming: LumaEvent[] | null;
+  past: LumaEvent[];
 }
 
-const { chapterName, calendarUrl, calendarId, events } = Astro.props;
+const { chapterName, calendarUrl, calendarId, upcoming, past } = Astro.props;
+const hasPast = past.length > 0;
 ---
 
-{
-  events ? (
-    events.length ? (
-      <ol class="event-list">
-        {events.map((event) => (
-          <li>
-            <a href={event.url}>
-              <time datetime={event.start.toISOString()}>{formatEventDate(event)}</time>
-              <strong>{event.name}</strong>
-              {event.location && <span>{event.location}</span>}
-            </a>
-          </li>
-        ))}
-      </ol>
-    ) : (
-      <p class="event-empty">
-        Nothing on the calendar right now. <a href={calendarUrl}>Follow the {chapterName} calendar on Luma</a> and you'll hear
-        about the next one first.
-      </p>
+<div class="events">
+  {
+    hasPast && (
+      <div class="events__tabs" role="tablist" aria-label={`${chapterName} Digital Drinks events`}>
+        <button type="button" role="tab" id="events-tab-upcoming" aria-selected="true">
+          Upcoming
+        </button>
+        <button type="button" role="tab" id="events-tab-past" aria-selected="false" tabindex="-1">
+          Past
+        </button>
+      </div>
     )
-  ) : calendarId ? (
-    <iframe
-      class="luma-embed"
-      src={`https://luma.com/embed/calendar/${calendarId}/events?lt=light`}
-      title={`Upcoming ${chapterName} Digital Drinks events on Luma`}
-      loading="lazy"
-      width="600"
-      height="450"
-      allowfullscreen
-    />
-  ) : (
-    <p class="event-empty">
-      Our events are listed on Luma. Follow the calendar there to register and get a reminder before each one.
-    </p>
-  )
-}
+  }
+
+  <div class="events__panels">
+    <div {...hasPast ? { role: 'tabpanel', 'aria-labelledby': 'events-tab-upcoming', id: 'events-panel-upcoming' } : {}}>
+      {
+        upcoming ? (
+          upcoming.length ? (
+            <ol class="event-list">
+              {upcoming.map((event) => (
+                <li>
+                  <a href={event.url}>
+                    <time datetime={event.start.toISOString()}>{formatEventDate(event)}</time>
+                    <strong>{event.name}</strong>
+                    {event.location && <span>{event.location}</span>}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="event-empty">
+              Nothing on the calendar right now. <a href={calendarUrl}>Follow {chapterName} Digital Drinks on Luma</a> and
+              you'll hear about the next one first.
+            </p>
+          )
+        ) : calendarId ? (
+          <iframe
+            class="luma-embed"
+            src={`https://luma.com/embed/calendar/${calendarId}/events?lt=light`}
+            title={`Upcoming ${chapterName} Digital Drinks events on Luma`}
+            loading="lazy"
+            width="600"
+            height="450"
+            allowfullscreen
+          />
+        ) : (
+          <p class="event-empty">
+            Our events are listed on Luma. Follow us there to register and get a reminder before each one.
+          </p>
+        )
+      }
+    </div>
+
+    {
+      hasPast && (
+        <div role="tabpanel" aria-labelledby="events-tab-past" id="events-panel-past" hidden="until-found">
+          <ol class="event-list event-list--past">
+            {past.map((event) => (
+              <li>
+                <a href={event.url ?? calendarUrl}>
+                  <time datetime={event.start.toISOString()}>{formatEventDay(event)}</time>
+                  <strong>{event.name}</strong>
+                  {event.location && <span>{event.location}</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+  </div>
+</div>
 
 <p><a class="button" href={calendarUrl}>See all events on Luma</a></p>
 
+<script>
+  // Two tabs, so this is the plain WAI-ARIA pattern: arrow keys move between
+  // tabs and selection follows focus. Panels use hidden="until-found", so
+  // find-in-page can still reach past events and switch tabs when it does.
+  for (const tablist of document.querySelectorAll<HTMLElement>('.events__tabs')) {
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panelFor = (tab: HTMLElement) =>
+      document.querySelector<HTMLElement>(`[role="tabpanel"][aria-labelledby="${tab.id}"]`)!;
+
+    const select = (selected: HTMLButtonElement, focus = false) => {
+      for (const tab of tabs) {
+        const on = tab === selected;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        const panel = panelFor(tab);
+        if (on) panel.removeAttribute('hidden');
+        else panel.setAttribute('hidden', 'until-found');
+      }
+      if (focus) selected.focus();
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => select(tab));
+      panelFor(tab).addEventListener('beforematch', () => select(tab));
+    }
+
+    tablist.addEventListener('keydown', (event) => {
+      const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (current < 0) return;
+      const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length], true);
+    });
+  }
+</script>
+
 <style>
+  .events__tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-block-end: 1.5rem;
+    border-block-end: 3px solid var(--dd-black);
+  }
+
+  [role='tab'] {
+    position: relative;
+    padding: 0.6rem 1.25rem;
+    border: 0;
+    background: none;
+    color: var(--dd-black);
+    font: 800 var(--step-1) / 1.2 var(--font-body);
+    cursor: pointer;
+  }
+
+  [role='tab'][aria-selected='true'] {
+    color: var(--dd-blue);
+  }
+
+  /* An underline as well as colour, drawn with a border so it survives forced colours mode. */
+  [role='tab'][aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -3px;
+    border-block-end: 6px solid var(--dd-blue);
+  }
+
+  [role='tab']:focus-visible {
+    outline: 3px solid var(--dd-blue);
+    outline-offset: 2px;
+  }
+
+  /* Both panels share one grid cell, so a hidden panel adds no gap. */
+  .events__panels {
+    display: grid;
+  }
+
+  .events__panels > * {
+    grid-area: 1 / 1;
+  }
+
   .event-list {
     display: grid;
     gap: 1rem;
@@ -89,6 +213,12 @@ const { chapterName, calendarUrl, calendarId, events } = Astro.props;
     font-size: var(--step-1);
   }
 
+  @media (min-width: 48rem) {
+    .event-list--past {
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    }
+  }
+
   .luma-embed {
     width: 100%;
     height: 34rem;
@@ -100,6 +230,7 @@ const { chapterName, calendarUrl, calendarId, events } = Astro.props;
 
   .event-empty {
     max-width: 40ch;
+    margin-block-end: 2rem;
     font-size: var(--step-1);
   }
 </style>

@@ -84,6 +84,10 @@ socials:
   instagram: https://www.instagram.com/leedsdigitaldrinks
   x: https://x.com/leedsdigidrinks
 newsletter_embed: ""        # optional, e.g. Beehiiv embed URL
+loop_video:                 # optional silent loop across the page
+  src: ""
+  poster: ""
+past_events: []             # optional; name, date, venue, url. Used without a Luma API key
 video:
   provider: youtube         # youtube | vimeo | file
   id: ""                    # YouTube or Vimeo ID
@@ -92,7 +96,7 @@ video:
   poster: ""                # optional thumbnail file
 get_involved:               # optional; buttons fall back to emailing contact_email
   volunteer_url: ""
-  speaker_url: ""
+  speaker_url: ""           # only for chapters with talks; without it there's no Speak card
   sponsor_url: ""
 organisers:
   - name: Ash Wesley        # also role, bio, photo, linkedin, all optional
@@ -110,12 +114,12 @@ Only `slug`, `name`, `status`, `contact_email` and `luma.calendar_url` are requi
 A chapter site is one long, photo-led page. Sections, in order:
 
 1. Hero with the chapter name, tagline and next event.
-2. Upcoming events from Luma.
-3. A big video embed, if `video.id` is set.
+2. Events from Luma, in Upcoming and Past tabs.
+3. A silent looping video band, if `loop_video` is set, then a big video embed, if `video` is set.
 4. Photos, lots of them, laid out as part of the page rather than in a gallery or lightbox.
 5. Who runs it.
 6. Sponsors, if any.
-7. Get involved: volunteer, speak, sponsor, newsletter.
+7. Get involved: volunteer, sponsor, newsletter, and speak only if the chapter has talks.
 8. Footer: "Part of Digital Drinks", link to `digitaldrinks.org`, code of conduct, licence.
 
 Until real photos arrive, render clearly marked placeholder slots at the right aspect ratios so photos can be dropped into `src/assets/chapters/<slug>/` and listed in the YAML with no layout changes. Use Astro's `<Image>` for resizing and lazy loading. Photos live under `src/` rather than `public/` because Astro only resizes images it can import.
@@ -124,7 +128,7 @@ Video uses a lite embed (thumbnail first, iframe on click) so the page stays fas
 
 ### Luma events
 
-Default to Luma's calendar embed, which works on the free plan. The Luma API needs Luma Plus and an API key, so treat it as an optional upgrade: if `LUMA_API_KEY_<SLUG>` is set at build time, fetch events and render them as native HTML; otherwise use the embed. Never put API keys in the repo.
+Default to Luma's calendar embed, which works on the free plan. The Luma API needs Luma Plus and an API key, so treat it as an optional upgrade: if `LUMA_API_KEY_<SLUG>` is set at build time, fetch upcoming and past events and render them as native HTML; otherwise use the embed for upcoming events and `past_events` from the YAML for past ones. Luma's embed has no past view. Never put API keys in the repo.
 
 ## Central site
 

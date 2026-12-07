@@ -1,7 +1,7 @@
 ---
 /**
  * A chapter site: one long, photo-led page, served at <slug>.digitaldrinks.org.
- * Sections, in order: hero, upcoming events, video, photos, who runs it,
+ * Sections, in order: hero, events, video loop, video, photos, who runs it,
  * sponsors, get involved, footer. Every section is driven by the chapter's YAML.
  */
 import { Image } from 'astro:assets';
@@ -9,6 +9,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PhotoSlot from '../../../components/chapter/PhotoSlot.astro';
 import LiteVideo from '../../../components/chapter/LiteVideo.astro';
 import LumaEvents from '../../../components/chapter/LumaEvents.astro';
+import LoopVideo from '../../../components/LoopVideo.astro';
 import Wordmark from '../../../components/Wordmark.astro';
 import { chapterImage, getLiveChapters, type ChapterEntry } from '../../../lib/chapters';
 import { formatEventDate, getLumaEvents } from '../../../lib/luma';
@@ -21,8 +22,22 @@ export async function getStaticPaths() {
 
 const { chapter } = Astro.props as { chapter: ChapterEntry };
 const c = chapter.data;
-const events = await getLumaEvents(c.slug);
-const nextEvent = events?.[0];
+// Events come from the Luma API when there's a key. Without one, upcoming events
+// use Luma's embed and past events come from past_events in the YAML.
+const lumaEvents = await getLumaEvents(c.slug);
+const upcoming = lumaEvents?.upcoming ?? null;
+const past =
+  lumaEvents?.past ??
+  c.past_events
+    .map((event) => ({
+      name: event.name,
+      start: event.date,
+      url: event.url ?? c.luma.calendar_url,
+      location: event.venue,
+      timezone: 'Europe/London',
+    }))
+    .sort((a, b) => b.start.getTime() - a.start.getTime());
+const nextEvent = upcoming?.[0];
 
 // The photo layout. Photos fill the slots in the order they're listed in the
 // YAML, and empty slots show a labelled placeholder at the same size.
@@ -47,10 +62,11 @@ const involved = [
     href: c.get_involved.volunteer_url ?? mailto(`Volunteering at ${c.name} Digital Drinks`),
     cta: 'Join the crew',
   },
-  {
+  // Only for chapters that have talks, which they show by setting speaker_url.
+  c.get_involved.speaker_url && {
     title: 'Speak',
     text: "Got a story, a hard-won lesson or something you're building? We want speakers from every background and career stage, especially people who don't usually get the mic.",
-    href: c.get_involved.speaker_url ?? mailto(`Speaking at ${c.name} Digital Drinks`),
+    href: c.get_involved.speaker_url,
     cta: 'Suggest a talk',
   },
   {
@@ -59,7 +75,7 @@ const involved = [
     href: c.get_involved.sponsor_url ?? mailto(`Sponsoring ${c.name} Digital Drinks`),
     cta: 'Talk to us',
   },
-];
+].filter((item): item is { title: string; text: string; href: string; cta: string } => Boolean(item));
 const socials = [
   { label: 'LinkedIn', href: c.socials.linkedin },
   { label: 'Instagram', href: c.socials.instagram },
@@ -145,17 +161,34 @@ const socials = [
     </div>
   </section>
 
-  <!-- 2. Upcoming events -->
+  <!-- 2. Events -->
   <section class="section on-tint" id="events">
     <div class="wrap">
-      <h2 class="section-title">Upcoming events</h2>
+      <h2 class="section-title">Events</h2>
       <p class="lead section-intro">
         Free to come along. Register so we know how many to expect, then find one of the crew when you arrive and we'll
         introduce you to a few people.
       </p>
-      <LumaEvents chapterName={c.name} calendarUrl={c.luma.calendar_url} calendarId={c.luma.calendar_id} events={events} />
+      <LumaEvents
+        chapterName={c.name}
+        calendarUrl={c.luma.calendar_url}
+        calendarId={c.luma.calendar_id}
+        upcoming={upcoming}
+        past={past}
+      />
     </div>
   </section>
+
+  <!-- 3. A silent loop of the night, like a moving photo -->
+  {
+    c.loop_video && (
+      <LoopVideo
+        src={c.loop_video.src}
+        poster={chapterImage(c.slug, c.loop_video.poster)}
+        label={`Clips from ${c.name} Digital Drinks events: people chatting, laughing and having a drink together.`}
+      />
+    )
+  }
 
   <!-- 3. Video -->
   {

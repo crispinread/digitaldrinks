@@ -17,8 +17,9 @@ luma:
   # The Leeds organiser profile on Luma. Swap for the calendar's own page if
   # Leeds events move to a Luma calendar.
   calendar_url: https://luma.com/user/leedsdigidrinks
-  # TODO: the calendar ID from Luma's embed code (starts cal-). Until it's set, the page links to Luma instead of embedding it.
-  calendar_id: ""
+  # The calendar behind the Leeds profile. The embed lists upcoming events only,
+  # so past events come from past_events, further down.
+  calendar_id: cal-y6GW9e5jTvwzMKV
 
 socials:
   linkedin: https://www.linkedin.com/company/leedsdigitaldrinks
@@ -27,15 +28,19 @@ socials:
 
 newsletter_embed: ""        # TODO: Beehiiv embed URL for the Leeds newsletter, if there is one.
 
-video:
-  provider: file            # youtube | vimeo | file
+# A silent loop across the page. TODO: swap for a short H.264 cut of about 3 MB.
+loop_video:
   src: https://pub-aa112dbee3b64138b0e280b0f915b527.r2.dev/Leeds%20Digital%20Drinks.mp4
-  title: A night at Leeds Digital Drinks
   poster: summer-social.jpg
+
+# TODO: the Christmas party video. The section stays hidden until this is filled in.
+# video:
+#   provider: youtube       # youtube | vimeo | file
+#   id: ""                  # the YouTube or Vimeo ID, or use src: for an MP4 link
+#   title: Leeds Digital Drinks Christmas party
 
 get_involved:
   volunteer_url: https://airtable.com/appbBgh3XMAwOwTiz/pagUUTW38I1xYdc3O/form
-  speaker_url: ""           # optional. Without it, the button emails contact_email.
   sponsor_url: ""           # optional. Without it, the button emails contact_email.
 
 organisers:
@@ -64,11 +69,6 @@ organisers:
       and a board member for the Leeds Digital Ball, and she's passionate about making the Leeds tech scene a
       warm, inclusive place where people look out for each other.
 
-# TODO: confirm these venue partners are current, and add their logos and links.
-sponsors:
-  - name: Barclays Eagle Labs
-  - name: YouPlatforms
-
 # Listed in the order they fill the photo slots on the page. The first one is the hero.
 # Add an alt line describing who's in the photo and what's happening.
 photos:
@@ -76,5 +76,20 @@ photos:
     alt: A packed room at Leeds Digital Drinks, people with lanyards chatting and laughing together.
   - file: summer-social.jpg
     alt: Two people talking over a pint at a Leeds Digital Drinks summer social.
+
+# Shown in the Past tab, newest first. Add each event once it's happened.
+past_events:
+  - name: The Leeds Meetups Holiday Social
+    date: 2026-12-03
+    venue: BOX Leeds
+    url: https://luma.com/leeds-holiday-social
+  - name: Leeds Digital Drinks
+    date: 2026-11-19
+    venue: The Adelphi
+    url: https://luma.com/s66yh19w
+  - name: The Big Leeds Meetup of Meetups
+    date: 2026-05-21
+    venue: The Victoria & Commercial
+    url: https://luma.com/iemju36y
 
 og_image: og-banner.png
