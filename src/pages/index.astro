@@ -1,13 +1,245 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../site.config';
+import Wordmark from '../components/Wordmark.astro';
+import LoopVideo from '../components/LoopVideo.astro';
+import { getLiveChapters } from '../lib/chapters';
+import { chapterUrl, site } from '../site.config';
+import crowd from '../assets/shared/event-crowd.jpg';
+import social from '../assets/shared/summer-social.jpg';
+
+// Generated from every chapter file with status: approved.
+const chapters = await getLiveChapters();
 ---
 
-<BaseLayout title="Digital Drinks" fullTitle description={site.description} ogImage="/favicon.svg">
-  <section class="section on-blue">
+<BaseLayout title="Digital Drinks: friendly meetups for tech, startup and creative people" fullTitle description={site.description} ogImage="/og/home.png">
+  <section class="hero on-blue">
+    <div class="wrap hero__grid">
+      <div>
+        <h1 class="hero__title"><Wordmark size={[{ px: 80 }, { px: 120, from: '48rem' }]} /></h1>
+        <p class="lead">
+          Free, friendly meetups for tech, startup and creative people. Networking for people who don't like networking.
+        </p>
+        <p class="hero__actions">
+          <a class="button" href="#chapters">Find a chapter</a>
+          <a class="button button--white" href="/playbook/">Start one in your town</a>
+        </p>
+      </div>
+      <Image
+        src={crowd}
+        alt="A packed room at Digital Drinks, people with lanyards chatting and laughing together."
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 56rem) 32rem, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="hero__photo"
+      />
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap">
-      <h1 class="display" style="font-size: var(--step-4)">Digital Drinks</h1>
-      <p class="lead">The landing page lands in step 4.</p>
+      <h2 class="section-title">What it is</h2>
+      <ul class="points">
+        <li>
+          <h3>Free and friendly</h3>
+          <p>
+            A relaxed evening once a month, usually in a pub or a local tech space. Free to come along, no pitches and no
+            hard sell. Drinks are pay your own.
+          </p>
+        </li>
+        <li>
+          <h3>For everyone in the room</h3>
+          <p>
+            Developers, designers, founders, product people, students, freelancers and the plain curious. All experience
+            and industries welcome, and plenty of people come on their own.
+          </p>
+        </li>
+        <li>
+          <h3>Run by volunteers</h3>
+          <p>
+            Each chapter is run by local people who give their time for free. It started in Leeds in 2016 and has hosted
+            more than 200 events since. Now it's spreading to other towns and cities.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <LoopVideo
+    src={site.loopVideoUrl}
+    poster={social}
+    label="Clips from Leeds Digital Drinks events: people chatting, laughing and having a drink together."
+  />
+
+  <section class="section on-tint" id="chapters">
+    <div class="wrap">
+      <h2 class="section-title">Chapters</h2>
+      <p class="lead intro">Find your nearest one, register on Luma and come along. Someone from the crew will say hello.</p>
+      <ul class="chapters">
+        {
+          chapters.map((chapter) => (
+            <li>
+              <a class="chapter" href={chapterUrl(chapter.data.slug)}>
+                <span class="display chapter__name">{chapter.data.name}</span>
+                <span>{chapter.data.tagline}</span>
+                {chapter.data.schedule && <span class="chapter__when">{chapter.data.schedule}</span>}
+                {chapter.data.founded && <span class="chapter__since">Since {chapter.data.founded}</span>}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="chapter chapter--yours" href="/playbook/">
+            <span class="display display--blue chapter__name">Your town</span>
+            <span>There isn't one near you yet. Start it. We'll help with everything from the Luma calendar to the flyers.</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-yellow">
+    <div class="wrap">
+      <h2 class="section-title">Start one in your town</h2>
+      <p class="lead intro">
+        You don't need to be technical, well connected or a natural host. You need a venue, a few friendly faces and an
+        evening a month.
+      </p>
+      <ol class="steps">
+        <li><strong>Get in touch.</strong> Tell us where you are and who's helping.</li>
+        <li><strong>Have a chat.</strong> The Leeds organisers talk it through with you and approve the chapter.</li>
+        <li><strong>Get your site.</strong> We publish <em>yourtown</em>.{site.domain} with your events and photos.</li>
+        <li><strong>Run your first night.</strong> The playbook covers venues, sponsors, social posts and the night itself.</li>
+      </ol>
+      <p><a class="button button--white" href="/playbook/">Read the playbook</a></p>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    overflow: hidden;
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 56rem) {
+    .hero__grid {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+
+  .hero__title {
+    margin: 0 0 1.5rem;
+    line-height: 1;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .hero__photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border: 4px solid var(--dd-black);
+    border-radius: var(--radius);
+    box-shadow: 12px 12px 0 var(--dd-black);
+    rotate: -1.5deg;
+  }
+
+  .points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points h3 {
+    margin: 0 0 0.5rem;
+    font-size: var(--step-1);
+  }
+
+  .intro {
+    max-width: 44ch;
+    margin-block-end: 2rem;
+  }
+
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chapter {
+    display: grid;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 1.75rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-blue);
+    color: var(--dd-white);
+    text-decoration: none;
+    box-shadow: 6px 6px 0 var(--dd-black);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+
+  .chapter:hover {
+    color: var(--dd-white);
+    transform: translate(-2px, -2px);
+    box-shadow: 9px 9px 0 var(--dd-black);
+  }
+
+  .chapter--yours,
+  .chapter--yours:hover {
+    background: var(--dd-white);
+    color: var(--dd-black);
+    border-style: dashed;
+  }
+
+  .chapter__name {
+    font-size: var(--step-3);
+  }
+
+  .chapter__when {
+    font-weight: 600;
+  }
+
+  .chapter__since {
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chapter,
+    .chapter:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  .steps {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 48rem;
+    margin: 0 0 2rem;
+    padding-inline-start: 1.5rem;
+    font-size: var(--step-1);
+  }
+</style>

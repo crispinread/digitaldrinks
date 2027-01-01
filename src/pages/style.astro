@@ -1,0 +1,506 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { contrast, readTokens } from '../lib/tokens';
+
+const groups = readTokens();
+const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
+const colourGroups = groups.filter((g) => g.tokens.some((t) => isHex(t.value)));
+const typefaces = groups.find((g) => g.name === 'Typefaces')?.tokens ?? [];
+const scale = groups.find((g) => g.name === 'Type scale')?.tokens ?? [];
+const shape = groups.find((g) => g.name === 'Shape')?.tokens ?? [];
+
+const rating = (ratio: number) => (ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA large text only' : 'Fails');
+---
+
+<BaseLayout
+  title="Style guide"
+  description="The Digital Drinks style guide: brand colours with hex values, typefaces, logos and example components, generated from the site's own design tokens."
+  ogImage="/og/style.png"
+>
+  <section class="section on-blue">
+    <div class="wrap">
+      <h1 class="display" style="font-size: var(--step-4); margin-top: 0">Style guide</h1>
+      <p class="lead intro">
+        The colours, type and components every Digital Drinks site uses. This page is built from the site's own{' '}
+        <code>tokens.css</code>, so it's always up to date.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="colour-title">
+    <div class="wrap">
+      <h2 class="section-title" id="colour-title">Colour</h2>
+      {
+        colourGroups.map((group) => (
+          <>
+            <h3>{group.name}</h3>
+            <ul class="swatches">
+              {group.tokens
+                .filter((t) => isHex(t.value))
+                .map((t) => {
+                  const id = `hex${t.name}`;
+                  const onWhite = contrast(t.value, '#ffffff');
+                  const onBlack = contrast(t.value, '#111111');
+                  return (
+                    <li class="swatch">
+                      <span class="swatch__chip" style={`background: var(${t.name})`} />
+                      <div class="swatch__body">
+                        <strong>{t.label}</strong>
+                        <span class="swatch__hex">
+                          <code id={id}>{t.value.toUpperCase()}</code>
+                          <span class="copy">
+                            <button type="button" class="copy-button" command="--copy" commandfor={id} aria-label={`Copy hex value for ${t.label}`}>
+                              Copy
+                            </button>
+                            <span class="tip" role="status" />
+                          </span>
+                        </span>
+                        <code class="swatch__var">var({t.name})</code>
+                        {t.note && <p>{t.note}</p>}
+                        <p class="swatch__contrast">
+                          With white text: {onWhite}:1, {rating(onWhite)}.<br />
+                          With black text: {onBlack}:1, {rating(onBlack)}.
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+            </ul>
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section on-tint" aria-labelledby="type-title">
+    <div class="wrap">
+      <h2 class="section-title" id="type-title">Type</h2>
+      <div class="faces">
+        {
+          typefaces.map((t) => (
+            <div class="face">
+              <p class="face__sample" style={`font-family: var(${t.name})`}>
+                {t.name === '--font-body' ? 'Your friendly meetup' : 'Digital Drinks'}
+              </p>
+              <strong>{t.label}</strong>
+              <p>{t.note}</p>
+              <code>{t.value}</code>
+            </div>
+          ))
+        }
+      </div>
+
+      <h3>The display style</h3>
+      <p>Heavy capitals, a thick white outline and a hard black offset shadow. Yellow on blue, or blue on white and yellow.</p>
+      <div class="display-demo">
+        <p class="on-blue"><span class="display">Leeds</span></p>
+        <p><span class="display display--blue">Leeds</span></p>
+        <p class="on-yellow"><span class="display display--blue">Leeds</span></p>
+      </div>
+      <pre><code>&lt;h1 class="display"&gt;Leeds&lt;/h1&gt;
+&lt;h1 class="display display--blue"&gt;Leeds&lt;/h1&gt;</code></pre>
+
+      <h3>Type scale</h3>
+      <ul class="scale">
+        {
+          scale.map((t) => (
+            <li>
+              <code>var({t.name})</code>
+              <span style={`font-size: var(${t.name}); line-height: 1.15`}>{t.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="logo-title">
+    <div class="wrap">
+      <h2 class="section-title" id="logo-title">Logos</h2>
+      <div class="logos">
+        <figure>
+          <div class="logo-box on-blue"><img src="/shared/brand/digital-drinks-wordmark.svg" alt="The Digital Drinks wordmark" width="180" height="149" /></div>
+          <figcaption><a href="/shared/brand/digital-drinks-wordmark.svg" download>Download the wordmark (SVG, transparent)</a></figcaption>
+        </figure>
+        <figure>
+          <div class="logo-box"><img src="/shared/brand/digital-drinks-logo-square.svg" alt="The Digital Drinks wordmark on blue, square" width="160" height="160" /></div>
+          <figcaption><a href="/shared/brand/digital-drinks-logo-square.svg" download>Download the square logo (SVG)</a></figcaption>
+        </figure>
+        <figure>
+          <div class="logo-box on-blue"><img src="/shared/brand/digital-drinks-mug.svg" alt="The Digital Drinks mug icon" width="120" height="146" /></div>
+          <figcaption><a href="/shared/brand/digital-drinks-mug.svg" download>Download the mug icon (SVG)</a></figcaption>
+        </figure>
+        <figure>
+          <div class="logo-box"><img src="/shared/brand/leeds-digital-drinks-logo.jpg" alt="The Leeds Digital Drinks logo" width="160" height="160" /></div>
+          <figcaption><a href="/shared/brand/leeds-digital-drinks-logo.jpg" download>Download the Leeds logo (JPG)</a></figcaption>
+        </figure>
+      </div>
+      <h3>Using the logo</h3>
+      <ul>
+        <li>Put it on the blue, on white or on a photo with a plain area behind it.</li>
+        <li>Use the wordmark wherever the name stands on its own as a logo. In sentences, write "Digital Drinks" as plain text.</li>
+        <li>The square logo is for profile pictures and avatars.</li>
+        <li>Leave space around the logo at least as wide as one of the wordmark's letters.</li>
+        <li>Don't stretch it, recolour it, add effects or rotate it.</li>
+        <li>Chapters use "<em>Your town</em> Digital Drinks". Don't make up a new logo.</li>
+        <li>The name and logos are only for approved chapters. See <a href="/open-source/">open source and licence</a>.</li>
+      </ul>
+      <p class="todo">TODO: the chapter logo template and the confirmed display face, from Ash's Canva source files.</p>
+    </div>
+  </section>
+
+  <section class="section on-tint" aria-labelledby="components-title">
+    <div class="wrap">
+      <h2 class="section-title" id="components-title">Components</h2>
+
+      <h3>Buttons</h3>
+      <p class="row">
+        <a class="button" href="#components-title">Primary button</a>
+        <a class="button button--white" href="#components-title">Secondary button</a>
+      </p>
+      <pre><code>&lt;a class="button" href="…"&gt;Primary&lt;/a&gt;
+&lt;a class="button button--white" href="…"&gt;Secondary&lt;/a&gt;</code></pre>
+
+      <h3>Card</h3>
+      <div class="demo-card">
+        <h4>Volunteer</h4>
+        <p>Cards have a 3px black border, a 14px corner and a hard 6px shadow.</p>
+      </div>
+
+      <h3>Photo placeholder</h3>
+      <p>Chapter pages show this where a photo hasn't been added yet, at the slot's real shape.</p>
+      <div class="demo-placeholder">
+        <p><strong>Photo 2</strong><span>3/2 landscape</span><span>Add to photos in leeds.yml</span></p>
+      </div>
+
+      <h3>To do note</h3>
+      <p class="todo">TODO: notes like this mark something still waiting on a link or a decision.</p>
+
+      <h3>Shape</h3>
+      <ul>
+        {
+          shape.map((t) => (
+            <li>
+              <code>var({t.name})</code>: {t.value}. {t.label}.
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="photo-title">
+    <div class="wrap-narrow">
+      <h2 class="section-title" id="photo-title">Photography</h2>
+      <p>
+        Real photos from real events: phone shots and candids of people talking, laughing and listening. No stock photos
+        and no AI-generated people. Everyone clearly visible should be happy to be photographed.
+        See <a href="/playbook/photography-and-consent/">photography and consent</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Copy buttons use Invoker Commands (command="--copy" commandfor="id"),
+  // with a click fallback for browsers that don't support them yet.
+  const timers = new WeakMap<HTMLElement, number>();
+  let lastMessage = '';
+
+  function report(button: HTMLElement, ok: boolean) {
+    const tip = button.nextElementSibling as HTMLElement;
+    clearTimeout(timers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    let message = ok ? 'Copied' : 'Copy failed';
+    if (message === lastMessage) message += ' ';
+    lastMessage = message;
+    tip.textContent = '';
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    requestAnimationFrame(() => (tip.textContent = message));
+    timers.set(
+      button,
+      window.setTimeout(() => {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        tip.textContent = '';
+      }, 2000),
+    );
+  }
+
+  async function copy(button: HTMLElement, target: HTMLElement) {
+    const text = target.innerText.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      report(button, true);
+    } catch {
+      report(button, false);
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener(
+      'command',
+      (event: any) => {
+        if (event.command === '--copy') copy(event.source, event.target);
+      },
+      true,
+    );
+  } else {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const button = (event.target as Element).closest<HTMLElement>('button[command="--copy"]');
+      const target = button && document.getElementById(button.getAttribute('commandfor') ?? '');
+      if (button && target) copy(button, target);
+    });
+  }
+</script>
+
+<style>
+  .intro {
+    max-width: 46ch;
+  }
+
+  .intro code {
+    background: rgb(0 0 0 / 0.2);
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+  }
+
+  h3 {
+    margin-block: 2.5rem 1rem;
+    font-size: var(--step-1);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatch {
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--dd-white);
+  }
+
+  .swatch__chip {
+    display: block;
+    height: 7rem;
+    border-block-end: 3px solid var(--dd-black);
+  }
+
+  .swatch__body {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1rem;
+    font-size: var(--step--1);
+  }
+
+  .swatch__body strong {
+    font-size: var(--step-0);
+  }
+
+  .swatch__body p {
+    margin: 0;
+  }
+
+  .swatch__hex {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .swatch__hex code {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .swatch__var {
+    color: var(--dd-grey);
+  }
+
+  .swatch__contrast {
+    color: var(--dd-grey);
+  }
+
+  .copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .copy-button {
+    min-inline-size: 24px;
+    min-block-size: 32px;
+    padding: 0.2rem 0.75rem;
+    border: 2px solid var(--dd-black);
+    border-radius: 999px;
+    background: var(--dd-yellow);
+    color: var(--dd-black);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .copy-button[data-copied] {
+    background: var(--dd-white);
+  }
+
+  .tip {
+    font-weight: 600;
+  }
+
+  .faces {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1.5rem;
+  }
+
+  .face {
+    padding: 1.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-white);
+  }
+
+  .face__sample {
+    margin: 0 0 1rem;
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+
+  .face code {
+    font-size: var(--step--1);
+    color: var(--dd-grey);
+  }
+
+  .display-demo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+  }
+
+  .display-demo p {
+    margin: 0;
+    padding: 2rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-white);
+    font-size: var(--step-3);
+  }
+
+  .display-demo p.on-blue {
+    background: var(--dd-blue);
+  }
+
+  .display-demo p.on-yellow {
+    background: var(--dd-yellow);
+  }
+
+  pre {
+    margin-block-start: 1rem;
+    padding: 1rem;
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: var(--dd-white);
+    font-size: var(--step--1);
+  }
+
+  .scale {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scale li {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .scale code {
+    font-size: var(--step--1);
+    color: var(--dd-grey);
+  }
+
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+
+  .logos figure {
+    margin: 0;
+  }
+
+  .logo-box {
+    display: grid;
+    place-items: center;
+    width: 14rem;
+    height: 14rem;
+    margin-block-end: 0.75rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .demo-card {
+    max-width: 22rem;
+    padding: 1.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-white);
+    box-shadow: 6px 6px 0 var(--dd-black);
+  }
+
+  .demo-card h4 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 400;
+    color: var(--dd-blue);
+    text-transform: uppercase;
+  }
+
+  .demo-placeholder {
+    display: grid;
+    place-items: center;
+    max-width: 24rem;
+    aspect-ratio: 3 / 2;
+    border: 3px dashed var(--dd-blue);
+    border-radius: var(--radius);
+    color: var(--dd-blue-dark);
+    text-align: center;
+    background:
+      repeating-linear-gradient(-45deg, transparent 0 14px, rgb(54 62 222 / 0.06) 14px 28px),
+      var(--dd-white);
+  }
+
+  .demo-placeholder p {
+    display: grid;
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .demo-placeholder strong {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+</style>

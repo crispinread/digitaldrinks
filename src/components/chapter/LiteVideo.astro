@@ -1,0 +1,136 @@
+---
+/**
+ * A lite video embed. YouTube and Vimeo start as a thumbnail that links to the
+ * video; clicking swaps in the player, so no third-party code loads until
+ * someone asks for it. Without JavaScript, the link still works.
+ * provider: file uses a native <video> that downloads nothing until it's
+ * near the screen and someone presses play.
+ */
+import { getImage } from 'astro:assets';
+import { chapterImage } from '../../lib/chapters';
+
+interface Props {
+  slug: string;
+  video: {
+    provider: 'youtube' | 'vimeo' | 'file';
+    id?: string;
+    src?: string;
+    title: string;
+    poster?: string;
+  };
+}
+
+const { slug, video } = Astro.props;
+
+const poster = video.poster
+  ? (await getImage({ src: chapterImage(slug, video.poster), width: 1280, format: 'webp' })).src
+  : undefined;
+
+const thumbnail = poster ?? (video.provider === 'youtube' ? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg` : undefined);
+
+const watchUrl =
+  video.provider === 'youtube'
+    ? `https://www.youtube.com/watch?v=${video.id}`
+    : video.provider === 'vimeo'
+      ? `https://vimeo.com/${video.id}`
+      : video.src;
+
+const embedUrl =
+  video.provider === 'youtube'
+    ? `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`
+    : `https://player.vimeo.com/video/${video.id}?autoplay=1&dnt=1`;
+---
+
+<figure class="lite-video">
+  {
+    video.provider === 'file' ? (
+      <video controls playsinline loading="lazy" preload="none" width="1280" height="720" poster={poster} title={video.title}>
+        <source src={video.src} type="video/mp4" />
+        <a href={video.src}>Watch {video.title}</a>
+      </video>
+    ) : (
+      <a class="lite-video__button" href={watchUrl} data-embed={embedUrl} data-title={video.title}>
+        {thumbnail && <img src={thumbnail} alt="" loading="lazy" width="1280" height="720" />}
+        <span class="lite-video__play" aria-hidden="true" />
+        <span class="visually-hidden">Play video: {video.title}</span>
+      </a>
+    )
+  }
+  <figcaption>{video.title}</figcaption>
+</figure>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.lite-video__button')) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = link.dataset.embed ?? '';
+      iframe.title = link.dataset.title ?? 'Video';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  }
+</script>
+
+<style>
+  .lite-video {
+    margin: 0;
+  }
+
+  .lite-video video,
+  .lite-video iframe,
+  .lite-video__button {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 4px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-black);
+    box-shadow: 10px 10px 0 var(--dd-black);
+  }
+
+  .lite-video__button {
+    position: relative;
+    overflow: hidden;
+    background: var(--dd-blue-dark);
+  }
+
+  .lite-video__button img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lite-video__play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 96px;
+    height: 96px;
+    translate: -50% -50%;
+    border: 4px solid var(--dd-black);
+    border-radius: 50%;
+    background: var(--dd-yellow);
+    box-shadow: 5px 5px 0 var(--dd-black);
+  }
+
+  .lite-video__play::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 54%;
+    translate: -50% -50%;
+    border-block: 18px solid transparent;
+    border-inline-start: 30px solid var(--dd-black);
+  }
+
+  .lite-video__button:hover .lite-video__play {
+    background: var(--dd-white);
+  }
+
+  figcaption {
+    margin-block-start: 1.25rem;
+    font-weight: 600;
+  }
+</style>

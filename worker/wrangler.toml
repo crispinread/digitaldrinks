@@ -1,0 +1,18 @@
+# Cloudflare Worker that serves <slug>.digitaldrinks.org from the main Pages build.
+# See README.md in this folder before deploying.
+
+name = "digitaldrinks-subdomains"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Runs on every subdomain. The apex, digitaldrinks.org, isn't matched by this
+# route, so it's served by Cloudflare Pages directly.
+routes = [
+  { pattern = "*.digitaldrinks.org/*", zone_name = "digitaldrinks.org" }
+]
+
+[vars]
+APEX_DOMAIN = "digitaldrinks.org"
+# The Pages project's own address. TODO: check the project name once it exists.
+ORIGIN = "https://digitaldrinks.pages.dev"

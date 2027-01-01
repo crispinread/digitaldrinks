@@ -1,0 +1,626 @@
+---
+/**
+ * A chapter site: one long, photo-led page, served at <slug>.digitaldrinks.org.
+ * Sections, in order: hero, events, video loop, video, photos, who runs it,
+ * sponsors, get involved, footer. Every section is driven by the chapter's YAML.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PhotoSlot from '../../../components/chapter/PhotoSlot.astro';
+import LiteVideo from '../../../components/chapter/LiteVideo.astro';
+import LumaEvents from '../../../components/chapter/LumaEvents.astro';
+import LoopVideo from '../../../components/LoopVideo.astro';
+import Wordmark from '../../../components/Wordmark.astro';
+import { chapterImage, getLiveChapters, type ChapterEntry } from '../../../lib/chapters';
+import { formatEventDate, getLumaEvents } from '../../../lib/luma';
+import { centralUrl, chapterCanonical } from '../../../site.config';
+
+export async function getStaticPaths() {
+  const chapters = await getLiveChapters();
+  return chapters.map((chapter) => ({ params: { slug: chapter.data.slug }, props: { chapter } }));
+}
+
+const { chapter } = Astro.props as { chapter: ChapterEntry };
+const c = chapter.data;
+// Events come from the Luma API when there's a key. Without one, upcoming events
+// use Luma's embed and past events come from past_events in the YAML.
+const lumaEvents = await getLumaEvents(c.slug);
+const upcoming = lumaEvents?.upcoming ?? null;
+const past =
+  lumaEvents?.past ??
+  c.past_events
+    .map((event) => ({
+      name: event.name,
+      start: event.date,
+      url: event.url ?? c.luma.calendar_url,
+      location: event.venue,
+      timezone: 'Europe/London',
+    }))
+    .sort((a, b) => b.start.getTime() - a.start.getTime());
+const nextEvent = upcoming?.[0];
+
+// The photo layout. Photos fill the slots in the order they're listed in the
+// YAML, and empty slots show a labelled placeholder at the same size.
+const heroSlot = { number: 1, ratio: '4 / 5', shape: 'portrait' };
+const gridSlots = [
+  { number: 2, ratio: '3 / 2', shape: 'landscape', span: 8 },
+  { number: 3, ratio: '4 / 5', shape: 'portrait', span: 4 },
+  { number: 4, ratio: '21 / 9', shape: 'panorama', span: 12 },
+  { number: 5, ratio: '1 / 1', shape: 'square', span: 4 },
+  { number: 6, ratio: '16 / 9', shape: 'landscape', span: 8 },
+  { number: 7, ratio: '4 / 5', shape: 'portrait', span: 4 },
+  { number: 8, ratio: '3 / 2', shape: 'landscape', span: 8 },
+];
+// Any photos beyond the eight slots carry on in pairs, so "lots of photos" just works.
+const extraPhotos = c.photos.slice(1 + gridSlots.length);
+
+const mailto = (subject: string) => `mailto:${c.contact_email}?subject=${encodeURIComponent(subject)}`;
+const involved = [
+  {
+    title: 'Volunteer',
+    text: 'Help with check-in, setting up the room and introducing people to each other. No experience needed, just friendliness.',
+    href: c.get_involved.volunteer_url ?? mailto(`Volunteering at ${c.name} Digital Drinks`),
+    cta: 'Join the crew',
+  },
+  // Only for chapters that have talks, which they show by setting speaker_url.
+  c.get_involved.speaker_url && {
+    title: 'Speak',
+    text: "Got a story, a hard-won lesson or something you're building? We want speakers from every background and career stage, especially people who don't usually get the mic.",
+    href: c.get_involved.speaker_url,
+    cta: 'Suggest a talk',
+  },
+  {
+    title: 'Sponsor',
+    text: 'Help keep the events free and welcoming. Partners get thoughtful visibility and a room full of people who care about the local scene.',
+    href: c.get_involved.sponsor_url ?? mailto(`Sponsoring ${c.name} Digital Drinks`),
+    cta: 'Talk to us',
+  },
+].filter((item): item is { title: string; text: string; href: string; cta: string } => Boolean(item));
+const socials = [
+  { label: 'LinkedIn', href: c.socials.linkedin },
+  { label: 'Instagram', href: c.socials.instagram },
+  { label: 'X', href: c.socials.x },
+].filter((s): s is { label: string; href: string } => Boolean(s.href));
+---
+
+<BaseLayout
+  title={`${c.name} Digital Drinks`}
+  fullTitle
+  description={`${c.tagline} Free, friendly and run by volunteers.`}
+  ogImage={`/og/chapters/${c.slug}.png`}
+  ogImageAlt={`${c.name} Digital Drinks`}
+  canonical={chapterCanonical(c.slug)}
+  chapterName={c.name}
+>
+  <Fragment slot="header">
+    {
+      c.announcement && (
+        <p class="announcement on-yellow">
+          {c.announcement.url ? <a href={c.announcement.url}>{c.announcement.text}</a> : c.announcement.text}
+        </p>
+      )
+    }
+    <header class="chapter-bar on-blue">
+      <div class="wrap chapter-bar__inner">
+        <a class="chapter-bar__brand" href="#main">
+          <Wordmark size={16} town={c.name} />
+        </a>
+        <nav aria-label={`${c.name} Digital Drinks`}>
+          <ul>
+            <li><a href="#events">Events</a></li>
+            <li><a href="#who">Who runs it</a></li>
+            <li><a href="#get-involved">Get involved</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  </Fragment>
+
+  <!-- 1. Hero -->
+  <section class="hero on-blue">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <h1 class="hero__title">
+          <Wordmark town={c.name} size={[{ px: 64 }, { px: 104, from: '48rem' }]} />
+        </h1>
+        <p class="lead">{c.tagline}</p>
+        {
+          nextEvent ? (
+            <p class="hero__next">
+              <span>Next up</span>
+              <a href={nextEvent.url}>
+                <strong>{nextEvent.name}</strong>
+                <time datetime={nextEvent.start.toISOString()}>{formatEventDate(nextEvent)}</time>
+              </a>
+            </p>
+          ) : (
+            c.schedule && (
+              <p class="hero__next">
+                <span>When</span>
+                <strong>{c.schedule}</strong>
+              </p>
+            )
+          )
+        }
+        <p class="hero__actions">
+          <a class="button" href="#events">See upcoming events</a>
+          <a class="button button--white" href={c.luma.calendar_url}>Follow on Luma</a>
+        </p>
+      </div>
+      <PhotoSlot
+        slug={c.slug}
+        chapterName={c.name}
+        photo={c.photos[0]}
+        {...heroSlot}
+        sizes="(min-width: 56rem) 34rem, 100vw"
+        priority
+        class="hero__photo"
+      />
+    </div>
+  </section>
+
+  <!-- 2. Events -->
+  <section class="section on-tint" id="events">
+    <div class="wrap">
+      <h2 class="section-title">Events</h2>
+      <p class="lead section-intro">
+        Free to come along. Register so we know how many to expect, then find one of the crew when you arrive and we'll
+        introduce you to a few people.
+      </p>
+      <LumaEvents
+        chapterName={c.name}
+        calendarUrl={c.luma.calendar_url}
+        calendarId={c.luma.calendar_id}
+        upcoming={upcoming}
+        past={past}
+      />
+    </div>
+  </section>
+
+  <!-- 3. A silent loop of the night, like a moving photo -->
+  {
+    c.loop_video && (
+      <LoopVideo
+        src={c.loop_video.src}
+        poster={chapterImage(c.slug, c.loop_video.poster)}
+        label={`Clips from ${c.name} Digital Drinks events: people chatting, laughing and having a drink together.`}
+      />
+    )
+  }
+
+  <!-- 3. Video -->
+  {
+    c.video && (
+      <section class="section on-blue video-section">
+        <div class="wrap">
+          <h2 class="section-title">See what it's like</h2>
+          <LiteVideo slug={c.slug} video={c.video} />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 4. Photos -->
+  <section class="section photos" aria-labelledby="photos-title">
+    <div class="wrap">
+      <h2 class="section-title" id="photos-title">The people</h2>
+      <p class="lead section-intro">
+        Developers, designers, founders, students and the plain curious. All experience and industries welcome.
+      </p>
+    </div>
+    <div class="photo-grid">
+      {
+        gridSlots.map((slot, i) => (
+          <PhotoSlot
+            slug={c.slug}
+            chapterName={c.name}
+            photo={c.photos[i + 1]}
+            number={slot.number}
+            ratio={slot.ratio}
+            shape={slot.shape}
+            sizes={slot.span === 12 ? '100vw' : `(min-width: 48rem) ${Math.round((slot.span / 12) * 100)}vw, 100vw`}
+            class={`span-${slot.span}`}
+          />
+        ))
+      }
+      {
+        extraPhotos.map((photo, i) => (
+          <PhotoSlot
+            slug={c.slug}
+            chapterName={c.name}
+            photo={photo}
+            number={9 + i}
+            ratio="3 / 2"
+            shape="landscape"
+            sizes="(min-width: 48rem) 50vw, 100vw"
+            class="span-6"
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 5. Who runs it -->
+  <section class="section on-tint" id="who">
+    <div class="wrap">
+      <h2 class="section-title">Who runs it</h2>
+      <p class="lead section-intro">
+        {c.name} Digital Drinks is run by volunteers{c.founded ? `, and has been since ${c.founded}` : ''}. Say hello at the
+        next one, or email <a href={`mailto:${c.contact_email}`}>{c.contact_email}</a>.
+      </p>
+      {
+        c.organisers.length > 0 && (
+          <ul class="people">
+            {c.organisers.map((person) => (
+              <li class="person">
+                {person.photo ? (
+                  <Image
+                    src={chapterImage(c.slug, person.photo)}
+                    alt=""
+                    widths={[200, 400]}
+                    sizes="200px"
+                    loading="lazy"
+                    class="person__photo"
+                  />
+                ) : (
+                  <span class="person__photo person__photo--empty" aria-hidden="true">
+                    {person.name.charAt(0)}
+                  </span>
+                )}
+                <h3>{person.name}</h3>
+                {person.role && <p class="person__role">{person.role}</p>}
+                {person.bio && <p>{person.bio}</p>}
+                {person.linkedin && (
+                  <p>
+                    <a href={person.linkedin}>
+                      {person.name} on LinkedIn
+                    </a>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 6. Sponsors -->
+  {
+    c.sponsors.length > 0 && (
+      <section class="section" aria-labelledby="sponsors-title">
+        <div class="wrap">
+          <h2 class="section-title" id="sponsors-title">
+            Thanks to our partners
+          </h2>
+          <ul class="sponsors">
+            {c.sponsors.map((sponsor) => {
+              const inner = sponsor.logo ? (
+                <Image src={chapterImage(c.slug, sponsor.logo)} alt={sponsor.name} width={240} loading="lazy" />
+              ) : (
+                <span>{sponsor.name}</span>
+              );
+              return <li>{sponsor.url ? <a href={sponsor.url}>{inner}</a> : inner}</li>;
+            })}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 7. Get involved -->
+  <section class="section on-yellow" id="get-involved">
+    <div class="wrap">
+      <h2 class="section-title">Get involved</h2>
+      <p class="lead section-intro">
+        Everything here is run by volunteers. The easiest way to help is to bring a friend, especially someone who's never
+        been to a meetup before.
+      </p>
+      <ul class="involved">
+        {
+          involved.map((item) => (
+            <li>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+              <a class="button button--white" href={item.href}>
+                {item.cta}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <h3>Stay in the loop</h3>
+          {
+            c.newsletter_embed ? (
+              <iframe
+                class="newsletter"
+                src={c.newsletter_embed}
+                title={`${c.name} Digital Drinks newsletter sign-up`}
+                loading="lazy"
+                height="160"
+              />
+            ) : (
+              <p>Follow the Luma calendar to get an email when the next event goes live.</p>
+            )
+          }
+          <a class="button button--white" href={c.luma.calendar_url}>
+            Follow on Luma
+          </a>
+          {
+            socials.length > 0 && (
+              <p class="socials">
+                Or follow us on{' '}
+                {socials.map((s, i) => (
+                  <>
+                    <a href={s.href}>{s.label}</a>
+                    {i < socials.length - 2 ? ', ' : i === socials.length - 2 ? ' and ' : '.'}
+                  </>
+                ))}
+              </p>
+            )
+          }
+        </li>
+      </ul>
+      <p class="start-your-own">
+        Not in {c.name}? <a href={centralUrl('/playbook/')}>Start a Digital Drinks in your town</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .announcement {
+    margin: 0;
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .chapter-bar__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .chapter-bar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+
+  .chapter-bar ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chapter-bar nav a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .chapter-bar nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--dd-yellow);
+    text-decoration-thickness: 3px;
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(2rem, 1rem + 4vw, 5rem);
+    overflow: hidden;
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 56rem) {
+    .hero__grid {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+
+  .hero__title {
+    margin: 0 0 1.5rem;
+    line-height: 1;
+  }
+
+  .hero__next {
+    display: grid;
+    gap: 0.2rem;
+    margin-block: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-inline-start: 6px solid var(--dd-yellow);
+    background: rgb(0 0 0 / 0.18);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .hero__next > span {
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero__next a {
+    display: grid;
+    text-decoration: none;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  :global(.hero__photo) {
+    border: 4px solid var(--dd-black);
+    box-shadow: 12px 12px 0 var(--dd-black);
+    rotate: 1.5deg;
+  }
+
+  .section-intro {
+    max-width: 44ch;
+    margin-block-end: 2rem;
+  }
+
+  .video-section {
+    padding-block-end: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+
+  /* Photos: laid out as part of the page, not a gallery */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(0.5rem, 0.2rem + 1vw, 1rem);
+    padding-inline: clamp(0.5rem, 0.2rem + 1vw, 1rem);
+  }
+
+  .photo-grid > :global(*) {
+    grid-column: span 12;
+  }
+
+  @media (min-width: 48rem) {
+    .photo-grid > :global(.span-4) {
+      grid-column: span 4;
+    }
+    .photo-grid > :global(.span-6) {
+      grid-column: span 6;
+    }
+    .photo-grid > :global(.span-8) {
+      grid-column: span 8;
+    }
+  }
+
+  /* Who runs it */
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .person {
+    padding: 1.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-white);
+    box-shadow: 6px 6px 0 var(--dd-black);
+  }
+
+  .person h3 {
+    margin: 1rem 0 0;
+    font-size: var(--step-1);
+  }
+
+  .person__role {
+    margin: 0.2rem 0 0;
+    color: var(--dd-blue);
+    font-weight: 800;
+  }
+
+  :global(.person__photo) {
+    width: 7.5rem;
+    height: 7.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .person__photo--empty {
+    display: grid;
+    place-items: center;
+    background: var(--dd-yellow);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+  }
+
+  /* Sponsors */
+  .sponsors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sponsors li > :is(a, span) {
+    display: grid;
+    place-items: center;
+    min-width: 14rem;
+    min-height: 7rem;
+    padding: 1rem 1.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    color: var(--dd-black);
+    font-size: var(--step-1);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  /* Get involved */
+  .involved {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .involved li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border: 3px solid var(--dd-black);
+    border-radius: var(--radius);
+    background: var(--dd-white);
+  }
+
+  .involved h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 400;
+    color: var(--dd-blue);
+    text-transform: uppercase;
+  }
+
+  .involved p {
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .involved .socials {
+    flex-grow: 0;
+    font-size: var(--step--1);
+  }
+
+  .newsletter {
+    width: 100%;
+    border: 0;
+  }
+
+  .start-your-own {
+    margin-block-start: 2.5rem;
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+</style>

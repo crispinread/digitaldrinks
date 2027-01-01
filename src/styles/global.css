@@ -1,5 +1,14 @@
 @import './tokens.css';
 
+/* New Amsterdam, the logo face. Self-hosted, latin only. SIL Open Font License: see src/assets/fonts/OFL.txt. */
+@font-face {
+  font-family: 'New Amsterdam';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/new-amsterdam-latin-400-normal.woff2') format('woff2');
+}
+
 *,
 *::before,
 *::after {

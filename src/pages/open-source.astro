@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+
+const repo = site.repoUrl;
+const fileUrl = (file: string) => (repo ? `${repo.replace(/\/$/, '')}/blob/main/${file}` : undefined);
+---
+
+<BaseLayout
+  title="Open source"
+  description="Digital Drinks is an open source project. How the code and writing are licensed, what isn't covered, and how to suggest changes."
+  ogImage="/og/open-source.png"
+>
+  <section class="section on-blue">
+    <div class="wrap-narrow">
+      <h1 class="display" style="font-size: var(--step-4); margin-top: 0">Open source</h1>
+      <p class="lead">
+        Digital Drinks is an open source project. The code behind these sites and the words in the playbook are free for
+        anyone to reuse. The name, logos and photos are not.
+      </p>
+    </div>
+  </section>
+
+  <article class="section">
+    <div class="wrap-narrow prose">
+      <h2>The short version</h2>
+      <ul>
+        <li><strong>Code</strong> is under the MIT licence. Use it for anything, as long as you keep the copyright notice.</li>
+        <li>
+          <strong>Writing</strong>, including the playbook, code of conduct and prompts, is under CC BY-SA 4.0. Reuse and
+          adapt it with credit, and share your version under the same licence.
+        </li>
+        <li>
+          <strong>The Digital Drinks name, logos and chapter subdomains</strong> are only for approved chapters. They're not
+          covered by either licence.
+        </li>
+        <li>
+          <strong>Photos</strong> aren't openly licensed, because they show real people. Approved chapters can use the
+          shared photos to promote Digital Drinks, and nothing else.
+        </li>
+      </ul>
+
+      <h2>Code: MIT licence</h2>
+      <p>
+        The code that builds digitaldrinks.org and every chapter site is under the MIT licence. You can copy it, change it
+        and use it for your own projects, including commercial ones. Keep the copyright and licence notice with it.
+      </p>
+      <p>
+        {
+          fileUrl('LICENSE') ? (
+            <a href={fileUrl('LICENSE')}>Read the MIT licence</a>
+          ) : (
+            <>The full text is in the <code>LICENSE</code> file in the repository.</>
+          )
+        }
+      </p>
+
+      <h2>Writing: CC BY-SA 4.0</h2>
+      <p>
+        The playbook, code of conduct, prompts and the copy on this site are under the Creative Commons
+        Attribution-ShareAlike 4.0 licence. That means you can:
+      </p>
+      <ul>
+        <li>copy and share it in any format, and</li>
+        <li>adapt it for your own meetup, community or organisation,</li>
+      </ul>
+      <p>as long as you:</p>
+      <ul>
+        <li>credit "Digital Drinks (digitaldrinks.org)" and link to the licence, and</li>
+        <li>share anything you adapt under the same licence, so others can reuse it too.</li>
+      </ul>
+      <p>
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">Read the CC BY-SA 4.0 summary</a>.{' '}
+        {
+          fileUrl('LICENSE-CONTENT') ? (
+            <a href={fileUrl('LICENSE-CONTENT')}>Read the full licence in our repository</a>
+          ) : (
+            <>The full text is in the <code>LICENSE-CONTENT</code> file in the repository.</>
+          )
+        }
+      </p>
+
+      <h2>What isn't covered</h2>
+      <h3>The name, logos and subdomains</h3>
+      <p>
+        The Digital Drinks name, the logos and the <em>yourtown</em>.digitaldrinks.org addresses are only for chapters
+        we've approved. This keeps every Digital Drinks event free, friendly and safe, so people know what they're getting
+        when they see the name.
+      </p>
+      <p>
+        You're welcome to use our code and playbook to run your own meetup under a different name. If you'd like to run it
+        as Digital Drinks, <a href="/playbook/get-approved/">get in touch</a> and we'll talk it through.
+      </p>
+      <h3>Photos</h3>
+      <p>
+        Our photos show real people at real events, so they're not openly licensed. Approved chapters can use the shared
+        photos to promote Digital Drinks. Nobody else can use them without asking us, and the people in them, first.
+      </p>
+      <h3>Fonts</h3>
+      <p>New Amsterdam, Bakbak One and Montserrat are all under the SIL Open Font License, and keep their own licences.</p>
+
+      <h2>Suggest a change</h2>
+      <p>Spotted a mistake, got an idea for the playbook, or want to improve the code? There are two ways in:</p>
+      <ul>
+        <li>
+          {
+            repo ? (
+              <>
+                <a href={`${repo.replace(/\/$/, '')}/issues`}>Open an issue on GitHub</a> to describe what you'd change. Pull
+                requests are welcome too.
+              </>
+            ) : (
+              <>Open an issue on GitHub, once the repository is public.</>
+            )
+          }
+        </li>
+        <li>
+          Or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. No GitHub account needed.
+        </li>
+      </ul>
+      {repo ? <p><a class="button" href={repo}>See the code on GitHub</a></p> : <p class="todo">TODO: add the GitHub repository link in src/site.config.ts.</p>}
+    </div>
+  </article>
+</BaseLayout>

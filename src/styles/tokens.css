@@ -25,6 +25,7 @@
   /* @group Typefaces */
   --font-display: 'Bakbak One', 'Arial Black', Impact, sans-serif; /* Display: headings, all caps. Placeholder until Ash confirms the face from the Canva source files. */
   --font-body: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif; /* Body: everything else. */
+  --font-logo: 'New Amsterdam', Impact, 'Arial Narrow', sans-serif; /* Logo: the Digital Drinks wordmark, and nothing else. */
 
   /* @group Type scale */
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem); /* Small print */

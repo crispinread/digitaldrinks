@@ -1,0 +1,95 @@
+---
+/**
+ * One photo slot on a chapter page. With a photo, it renders a resized, lazy
+ * loaded image cropped to the slot's aspect ratio. Without one, it renders a
+ * clearly labelled placeholder at the same size, so dropping a photo into the
+ * YAML changes nothing about the layout.
+ */
+import { Image } from 'astro:assets';
+import { chapterImage } from '../../lib/chapters';
+
+interface Props {
+  slug: string;
+  chapterName: string;
+  photo?: { file: string; alt?: string };
+  /** Slot number, as counted in the YAML photos list. */
+  number: number;
+  /** CSS aspect ratio, e.g. "3 / 2". */
+  ratio: string;
+  /** Plain description for the placeholder, e.g. "landscape". */
+  shape: string;
+  sizes: string;
+  /** The hero photo loads first and fast. Everything else is lazy. */
+  priority?: boolean;
+  class?: string;
+}
+
+const { slug, chapterName, photo, number, ratio, shape, sizes, priority = false, class: className } = Astro.props;
+const image = photo ? chapterImage(slug, photo.file) : undefined;
+---
+
+{
+  image ? (
+    <Image
+      src={image}
+      alt={photo?.alt ?? `A ${chapterName} Digital Drinks event.`}
+      widths={[480, 800, 1200, 1600].filter((w) => w <= image.width)}
+      sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      class:list={['photo', className]}
+      style={`aspect-ratio: ${ratio}`}
+    />
+  ) : (
+    <div class:list={['photo', 'photo--empty', className]} style={`aspect-ratio: ${ratio}`}>
+      <p>
+        <strong>Photo {number}</strong>
+        <span>
+          {ratio.replace(/\s/g, '')} {shape}
+        </span>
+        <span class="hint">Add to photos in {slug}.yml</span>
+      </p>
+    </div>
+  )
+}
+
+<style>
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--dd-blue-tint);
+  }
+
+  .photo--empty {
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    border: 3px dashed var(--dd-blue);
+    color: var(--dd-blue-dark);
+    text-align: center;
+    background:
+      repeating-linear-gradient(-45deg, transparent 0 14px, rgb(54 62 222 / 0.06) 14px 28px),
+      var(--dd-blue-tint);
+  }
+
+  .photo--empty p {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .photo--empty strong {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+
+  .hint {
+    opacity: 0.85;
+  }
+</style>

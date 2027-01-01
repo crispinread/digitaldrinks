@@ -24,6 +24,12 @@ export const site = {
   // TODO: the shared photo folder (Google Drive recommended).
   sharedPhotosUrl: '',
 
+  // The muted loop on the landing page. This is the full Leeds video on R2:
+  // 28.5 MB and HEVC, which some browsers (Firefox on many systems) can't play.
+  // TODO: swap for a short H.264 cut of about 3 MB, hosted on R2. Pages won't
+  // serve any file over 25 MiB, so don't put the full video in public/.
+  loopVideoUrl: 'https://pub-aa112dbee3b64138b0e280b0f915b527.r2.dev/Leeds%20Digital%20Drinks.mp4',
+
   // TODO: Canva "Use as template" links, once Ash has set them up.
   canva: {
     slideDeck: '',
